@@ -4,6 +4,7 @@ import path from "node:path";
 const outputDirectory = path.resolve(process.env.NETLIFY_PUBLISH_DIR || "dist");
 const rootFiles = [
   "index.html",
+  "comune.js",
   "app.js",
   "brand-extras.js",
   "brand-guide.js",
