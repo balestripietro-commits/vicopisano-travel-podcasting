@@ -73,3 +73,19 @@ La cartella [Audio per cambio tappa e fine tappa](https://drive.google.com/drive
 | Data | Ambito | Decisione | Motivo e prova | Applicazione |
 |---|---|---|---|---|
 | 2026-10-09 | Processo | Spostare le regole comuni nel playbook tracciato dalla macro-repo `LocalDev`; mantenere qui audit e asset specifici di Vicopisano. | Evitare che procedure comuni e dettagli del sito si confondano o divergano. | Vicopisano e futuri progetti comunali |
+
+## Regola: i dati del comune stanno in file a parte (2026-12-07)
+
+Il codice del sito (`app.js`) è uguale per tutti i comuni. Quello che cambia da comune a comune sta in pochi file piccoli, così un nuovo comune si crea cambiando questi e non il codice.
+
+| File | Cosa contiene |
+|---|---|
+| `comune.js` | Tappe (titoli, coordinate, audio e trascrizioni per lingua), descrizioni, titoli per lingua, percorso sulla mappa, telecamere della mappa. |
+| `tp-sito.js` (`window.TP_SITE`) | `slug`, `name` (nome del comune), `logo`, narratore, forme delle tappe, durate. |
+| `theme-<slug>.css` | Colori e tema del comune. |
+
+Regole per chi scrive codice o testi:
+- Nel codice generico non si scrive mai il nome del comune a mano. Nei testi si usa il segnaposto `{comune}` (si risolve da solo con `TP_SITE.name`); nelle chiavi di memoria locale si usa `COMUNE_SLUG`.
+- Nuove costanti con dati di un comune (tappe, testi di una tappa, coordinate) vanno in `comune.js`, non in `app.js`.
+- `comune.js` si carica in `index.html` prima di `app.js`; va nell'elenco di `build-static.mjs` e il controllo `scripts/check-links.mjs` lo legge.
+- Restano ancora col nome del comune, per ora: `window.VICOPISANO_MULTILINGUAL` (`multilingual-data.js`), `window.__vicopisanoEmailEndpoint` (usato dai test) e i testi di `index.html` e `brand-extras.js`.
