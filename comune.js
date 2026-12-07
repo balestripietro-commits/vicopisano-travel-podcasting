@@ -244,3 +244,45 @@ const routeGeoJson = {
 // Via Loris Baroni; no diagonal shortcut crosses the block by the church.
 // The two added street vertices shift only the anchors for stops 6, 7 and 8.
 const ROUTE_STOP_ANCHORS = new Map([[1,0],[2,15],[3,52],[4,103],[5,120],[6,138],[7,147],[8,152]]);
+const stopTitles = {
+  1: {
+    IT: "Torre delle Quattro Porte",
+    EN: "Tower of the Four Gates",
+    DE: "Turm der Vier Tore",
+    FR: "Tour des Quatre Portes",
+    ES: "Torre de las Cuatro Puertas",
+    PT: "Torre das Quatro Portas",
+    RU: "Bashnya chetyrekh vorot",
+  },
+  2: {
+    IT: "Torre e Camminamento del Soccorso",
+    EN: "Soccorso Tower and Walkway",
+    DE: "Turm und Wehrgang del Soccorso",
+    FR: "Tour et chemin de ronde del Soccorso",
+    ES: "Torre y camino de ronda del Soccorso",
+    PT: "Torre e caminho de ronda del Soccorso",
+    RU: "Bashnya i boevoy khod del Soccorso",
+  },
+  3: {
+    IT: "Palazzo Pretorio",
+    EN: "Praetorian Palace",
+    DE: "Praetorischer Palast",
+    FR: "Palais prétorien",
+    ES: "Palacio Pretorio",
+    PT: "Palácio Pretório",
+    RU: "Pretorskiy dvorets",
+  },
+  4: {
+    IT: "Rocca del Brunelleschi",
+    EN: "Brunelleschi Fortress",
+    DE: "Brunelleschi-Festung",
+    FR: "Forteresse de Brunelleschi",
+    ES: "Fortaleza de Brunelleschi",
+    PT: "Fortaleza de Brunelleschi",
+    RU: "Krepost Brunelleski",
+  },
+  5: { IT: "Torre dell’Orologio", EN: "Clock Tower", DE: "Uhrturm", FR: "Tour de l’Horloge", ES: "Torre del Reloj", PT: "Torre do Relógio", RU: "Часовая башня" },
+  6: { IT: "Pieve di Santa Maria", EN: "Church of Santa Maria", DE: "Kirche Santa Maria", FR: "Église Santa Maria", ES: "Iglesia de Santa Maria", PT: "Igreja de Santa Maria", RU: "Церковь Санта-Мария" },
+  7: { IT: "Torri Gemelle", EN: "Twin Towers", DE: "Zwillingstürme", FR: "Tours jumelles", ES: "Torres Gemelas", PT: "Torres Gémeas", RU: "Башни-близнецы" },
+  8: { IT: "Palazzo Comunale Vicopisano", EN: "Vicopisano Town Hall", DE: "Rathaus von Vicopisano", FR: "Palais communal de Vicopisano", ES: "Ayuntamiento de Vicopisano", PT: "Câmara Municipal de Vicopisano", RU: "Мэрия Викописано" },
+};

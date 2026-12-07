@@ -1,3 +1,13 @@
+const COMUNE_SLUG = (window.TP_SITE && window.TP_SITE.slug) || "comune";
+const COMUNE_NOME = (window.TP_SITE && window.TP_SITE.name) || "";
+function risolviNomeComune(o) {
+  for (const k in o) {
+    const v = o[k];
+    if (typeof v === "string") o[k] = v.split("{comune}").join(COMUNE_NOME);
+    else if (v && typeof v === "object") risolviNomeComune(v);
+  }
+  return o;
+}
 const map = L.map("map", {
   scrollWheelZoom: true,
   attributionControl: false,
@@ -210,14 +220,14 @@ const playerSheet = document.querySelector(".player-sheet");
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 const DEFAULT_PLAYBACK_RATE = 1;
 const TRANSITION_AUDIO_PATH = "audio/it/transition_between_stops.mp3";
-const TRANSITION_ARTWORK_PATH = "logo_vicopisano.webp";
+const TRANSITION_ARTWORK_PATH = (window.TP_SITE && window.TP_SITE.logo) || "logo_vicopisano.webp";
 const TRANSITION_MOUTH_CUES_PATH = "audio/cues/transition_between_stops.json";
 const TRANSITION_TRANSCRIPT = {
   segments: [
     {
       start: 0,
       end: 5,
-      text: "Questa traccia fa parte dell'itinerario audio realizzato dal Comune di Vicopisano.",
+      text: "Questa traccia fa parte dell'itinerario audio realizzato dal Comune di " + COMUNE_NOME + ".",
     },
     {
       start: 5.5,
@@ -361,8 +371,8 @@ const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
 const mascotTapQuery = window.matchMedia("(max-width: 860px)");
 
 const siteLanguages = ["IT", "EN", "DE", "FR", "ES", "PT", "RU"];
-const LANGUAGE_STORAGE_KEY = "vicopisano-language";
-const LAST_STOP_STORAGE_KEY = "vicopisano-last-stop";
+const LANGUAGE_STORAGE_KEY = COMUNE_SLUG + "-language";
+const LAST_STOP_STORAGE_KEY = COMUNE_SLUG + "-last-stop";
 const WHITE_ARTWORK =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
@@ -380,55 +390,12 @@ const STOP_ARTWORKS = {
 
 };
 
-const stopTitles = {
-  1: {
-    IT: "Torre delle Quattro Porte",
-    EN: "Tower of the Four Gates",
-    DE: "Turm der Vier Tore",
-    FR: "Tour des Quatre Portes",
-    ES: "Torre de las Cuatro Puertas",
-    PT: "Torre das Quatro Portas",
-    RU: "Bashnya chetyrekh vorot",
-  },
-  2: {
-    IT: "Torre e Camminamento del Soccorso",
-    EN: "Soccorso Tower and Walkway",
-    DE: "Turm und Wehrgang del Soccorso",
-    FR: "Tour et chemin de ronde del Soccorso",
-    ES: "Torre y camino de ronda del Soccorso",
-    PT: "Torre e caminho de ronda del Soccorso",
-    RU: "Bashnya i boevoy khod del Soccorso",
-  },
-  3: {
-    IT: "Palazzo Pretorio",
-    EN: "Praetorian Palace",
-    DE: "Praetorischer Palast",
-    FR: "Palais prétorien",
-    ES: "Palacio Pretorio",
-    PT: "Palácio Pretório",
-    RU: "Pretorskiy dvorets",
-  },
-  4: {
-    IT: "Rocca del Brunelleschi",
-    EN: "Brunelleschi Fortress",
-    DE: "Brunelleschi-Festung",
-    FR: "Forteresse de Brunelleschi",
-    ES: "Fortaleza de Brunelleschi",
-    PT: "Fortaleza de Brunelleschi",
-    RU: "Krepost Brunelleski",
-  },
-  5: { IT: "Torre dell’Orologio", EN: "Clock Tower", DE: "Uhrturm", FR: "Tour de l’Horloge", ES: "Torre del Reloj", PT: "Torre do Relógio", RU: "Часовая башня" },
-  6: { IT: "Pieve di Santa Maria", EN: "Church of Santa Maria", DE: "Kirche Santa Maria", FR: "Église Santa Maria", ES: "Iglesia de Santa Maria", PT: "Igreja de Santa Maria", RU: "Церковь Санта-Мария" },
-  7: { IT: "Torri Gemelle", EN: "Twin Towers", DE: "Zwillingstürme", FR: "Tours jumelles", ES: "Torres Gemelas", PT: "Torres Gémeas", RU: "Башни-близнецы" },
-  8: { IT: "Palazzo Comunale Vicopisano", EN: "Vicopisano Town Hall", DE: "Rathaus von Vicopisano", FR: "Palais communal de Vicopisano", ES: "Ayuntamiento de Vicopisano", PT: "Câmara Municipal de Vicopisano", RU: "Мэрия Викописано" },
-};
-
 const uiStrings = {
   IT: {
     prototype: "",
     introLead: "Sono Filippo Brunelleschi.",
     intro:
-      "Vieni con me alla scoperta di Vicopisano:\ntra torri, camminamenti e storie nascoste,\nti accompagnerò tappa dopo tappa.",
+      "Vieni con me alla scoperta di {comune}:\ntra torri, camminamenti e storie nascoste,\nti accompagnerò tappa dopo tappa.",
     instructionsTitle: "Istruzioni",
     instructionsText:
       "La mappa mostra l’intero percorso, con le tappe da 1 a 8. Puoi selezionare una tappa dalla lista oppure cliccare direttamente sulla mappa: il sito evidenzierà il punto scelto, centrerà la visuale e aprirà i contenuti dedicati.",
@@ -439,7 +406,7 @@ const uiStrings = {
     locateMe: "Trova la mia posizione",
     locatingMe: "Sto cercando la tua posizione...",
     locationFound: "Posizione trovata sulla mappa.",
-    locationOutsideRoute: "Sei fuori dall'area del percorso. Ti mostro le tappe di Vicopisano.",
+    locationOutsideRoute: "Sei fuori dall'area del percorso. Ti mostro le tappe di {comune}.",
     geolocationUnsupported: "Geolocalizzazione non supportata da questo browser.",
     geolocationDenied: "Permesso posizione negato.",
     geolocationUnavailable: "Posizione non disponibile.",
@@ -488,7 +455,7 @@ const uiStrings = {
     firstStopPreview: "Torna alla prima tappa",
     openFirstStop: "Torna alla prima tappa",
     brandName: "Travel podcasting",
-    brandTag: "Comune di Vicopisano",
+    brandTag: "Comune di {comune}",
     mainTitle: "Buondì!",
     mapStageNote: "Tocca i marker o usa le tappe sotto per aprire il player audio del percorso.",
     highlightTitle: "Durante l'ascolto",
@@ -507,7 +474,7 @@ const uiStrings = {
     prototype: "",
     introLead: "I am Filippo Brunelleschi.",
     intro:
-      "Come and explore Vicopisano.\nI'll guide you through towers, walkways\nand hidden stories, one stop at a time.",
+      "Come and explore {comune}.\nI'll guide you through towers, walkways\nand hidden stories, one stop at a time.",
     instructionsTitle: "Instructions",
     instructionsText:
       "The map shows the full route, with stops from 1 to 8. You can select a stop from the list or click directly on the map: the site will highlight the chosen point, center the view, and open the dedicated content.",
@@ -518,7 +485,7 @@ const uiStrings = {
     locateMe: "Find my location",
     locatingMe: "Looking for your location...",
     locationFound: "Location found on the map.",
-    locationOutsideRoute: "You are outside the route area. Here are the stops in Vicopisano.",
+    locationOutsideRoute: "You are outside the route area. Here are the stops in {comune}.",
     geolocationUnsupported: "Geolocation is not supported by this browser.",
     geolocationDenied: "Location permission denied.",
     geolocationUnavailable: "Location unavailable.",
@@ -567,7 +534,7 @@ const uiStrings = {
     firstStopPreview: "Return to first stop",
     openFirstStop: "Return to first stop",
     brandName: "Travel podcasting",
-    brandTag: "Comune di Vicopisano",
+    brandTag: "Comune di {comune}",
     mainTitle: "Buondì!",
     mapStageNote: "Touch the markers or use the stops below to open the route's audio player.",
     highlightTitle: "During listening",
@@ -586,7 +553,7 @@ const uiStrings = {
     prototype: "",
     introLead: "Ich bin Filippo Brunelleschi.",
     intro:
-      "Entdecken Sie Vicopisano mit mir:\nTürme, Wehrgänge und verborgene Geschichten –\nStation für Station.",
+      "Entdecken Sie {comune} mit mir:\nTürme, Wehrgänge und verborgene Geschichten –\nStation für Station.",
     instructionsTitle: "Anleitung",
     instructionsText:
       "Die Karte zeigt die gesamte Route mit den Stationen 1 bis 8. Sie können eine Station aus der Liste wählen oder direkt auf die Karte klicken: Die Website hebt den gewählten Punkt hervor, zentriert die Ansicht und öffnet die zugehörigen Inhalte.",
@@ -597,7 +564,7 @@ const uiStrings = {
     locateMe: "Meinen Standort finden",
     locatingMe: "Standort wird gesucht...",
     locationFound: "Standort auf der Karte gefunden.",
-    locationOutsideRoute: "Du bist außerhalb des Routenbereichs. Ich zeige dir die Stationen in Vicopisano.",
+    locationOutsideRoute: "Du bist außerhalb des Routenbereichs. Ich zeige dir die Stationen in {comune}.",
     geolocationUnsupported: "Geolokalisierung wird von diesem Browser nicht unterstützt.",
     geolocationDenied: "Standortfreigabe verweigert.",
     geolocationUnavailable: "Standort nicht verfügbar.",
@@ -646,7 +613,7 @@ const uiStrings = {
     firstStopPreview: "Zur ersten Station zurück",
     openFirstStop: "Zur ersten Station zurück",
     brandName: "Travel podcasting",
-    brandTag: "Comune di Vicopisano",
+    brandTag: "Comune di {comune}",
     mainTitle: "Buondì!",
     mapStageNote: "Tippen Sie auf die Marker oder nutzen Sie die Stationen unten, um den Audioplayer der Route zu öffnen.",
     highlightTitle: "Während des Hörens",
@@ -665,7 +632,7 @@ const uiStrings = {
     prototype: "",
     introLead: "Je suis Filippo Brunelleschi.",
     intro:
-      "Suivez-moi à Vicopisano :\nentre tours, chemins de ronde et histoires cachées,\nje vous guide d’étape en étape.",
+      "Suivez-moi à {comune} :\nentre tours, chemins de ronde et histoires cachées,\nje vous guide d’étape en étape.",
     instructionsTitle: "Instructions",
     instructionsText:
       "La carte montre l’itinéraire complet de 1 à 7. Lorsque vous choisissez une étape, le site la met en évidence, centre la carte sur le point correspondant et ouvre les détails.",
@@ -676,7 +643,7 @@ const uiStrings = {
     locateMe: "Trouver ma position",
     locatingMe: "Recherche de votre position...",
     locationFound: "Position trouvée sur la carte.",
-    locationOutsideRoute: "Vous êtes hors de la zone du parcours. Voici les étapes de Vicopisano.",
+    locationOutsideRoute: "Vous êtes hors de la zone du parcours. Voici les étapes de {comune}.",
     geolocationUnsupported: "La géolocalisation n’est pas prise en charge par ce navigateur.",
     geolocationDenied: "Autorisation de localisation refusée.",
     geolocationUnavailable: "Position non disponible.",
@@ -725,7 +692,7 @@ const uiStrings = {
     firstStopPreview: "Retour à la première étape",
     openFirstStop: "Retour à la première étape",
     brandName: "Travel podcasting",
-    brandTag: "Comune di Vicopisano",
+    brandTag: "Comune di {comune}",
     mainTitle: "Buondì!",
     mapStageNote: "Touchez les marqueurs ou utilisez les étapes ci-dessous pour ouvrir le lecteur audio du parcours.",
     highlightTitle: "Expérience plein écran",
@@ -744,7 +711,7 @@ const uiStrings = {
     prototype: "",
     introLead: "Soy Filippo Brunelleschi.",
     intro:
-      "Descubre Vicopisano conmigo:\nentre torres, caminos de ronda e historias ocultas,\nte guiaré de parada en parada.",
+      "Descubre {comune} conmigo:\nentre torres, caminos de ronda e historias ocultas,\nte guiaré de parada en parada.",
     instructionsTitle: "Instrucciones",
     instructionsText:
       "El mapa muestra el recorrido completo del 1 al 8. Cuando eliges una etapa, el sitio la resalta, centra el mapa en el punto correspondiente y abre los detalles.",
@@ -755,7 +722,7 @@ const uiStrings = {
     locateMe: "Encontrar mi posición",
     locatingMe: "Buscando tu posición...",
     locationFound: "Posición encontrada en el mapa.",
-    locationOutsideRoute: "Estás fuera de la zona del recorrido. Te muestro las paradas de Vicopisano.",
+    locationOutsideRoute: "Estás fuera de la zona del recorrido. Te muestro las paradas de {comune}.",
     geolocationUnsupported: "La geolocalización no es compatible con este navegador.",
     geolocationDenied: "Permiso de ubicación denegado.",
     geolocationUnavailable: "Posición no disponible.",
@@ -804,7 +771,7 @@ const uiStrings = {
     firstStopPreview: "Volver a la primera parada",
     openFirstStop: "Volver a la primera parada",
     brandName: "Travel podcasting",
-    brandTag: "Comune di Vicopisano",
+    brandTag: "Comune di {comune}",
     mainTitle: "Buondì!",
     mapStageNote: "Toca los marcadores o usa las etapas a continuación para abrir el reproductor de audio de la ruta.",
     highlightTitle: "Experiencia a pantalla completa",
@@ -823,7 +790,7 @@ const uiStrings = {
     prototype: "",
     introLead: "Sou Filippo Brunelleschi.",
     intro:
-      "Vem descobrir Vicopisano comigo:\nentre torres, caminhos de ronda e histórias escondidas,\nacompanho-te de paragem em paragem.",
+      "Vem descobrir {comune} comigo:\nentre torres, caminhos de ronda e histórias escondidas,\nacompanho-te de paragem em paragem.",
     instructionsTitle: "Instruções",
     instructionsText:
       "O mapa mostra o percurso completo de 1 a 8. Quando você escolhe uma etapa, o site a destaca, centraliza o mapa no ponto correspondente e abre os detalhes.",
@@ -834,7 +801,7 @@ const uiStrings = {
     locateMe: "Encontrar minha localização",
     locatingMe: "Buscando sua localização...",
     locationFound: "Localização encontrada no mapa.",
-    locationOutsideRoute: "Você está fora da área do percurso. Veja as paradas de Vicopisano.",
+    locationOutsideRoute: "Você está fora da área do percurso. Veja as paradas de {comune}.",
     geolocationUnsupported: "Geolocalização não suportada por este navegador.",
     geolocationDenied: "Permissão de localização negada.",
     geolocationUnavailable: "Localização indisponível.",
@@ -883,7 +850,7 @@ const uiStrings = {
     firstStopPreview: "Voltar à primeira paragem",
     openFirstStop: "Voltar à primeira paragem",
     brandName: "Travel podcasting",
-    brandTag: "Comune di Vicopisano",
+    brandTag: "Comune di {comune}",
     mainTitle: "Buondì!",
     mapStageNote: "Toque nos marcadores ou use as etapas abaixo para abrir o reprodutor de áudio do percurso.",
     highlightTitle: "Experiência em ecrã inteiro",
@@ -962,7 +929,7 @@ const uiStrings = {
     firstStopPreview: "Вернуться к первой остановке",
     openFirstStop: "Вернуться к первой остановке",
     brandName: "Travel podcasting",
-    brandTag: "Comune di Vicopisano",
+    brandTag: "Comune di {comune}",
     mainTitle: "Buondì!",
     mapStageNote: "Нажмите на маркеры или используйте список остановок ниже, чтобы открыть аудиоплеер маршрута.",
     highlightTitle: "Полноэкранный режим",
@@ -978,6 +945,7 @@ const uiStrings = {
     },
   },
 };
+risolviNomeComune(uiStrings);
 
 const statusMessages = {
   IT: {
@@ -1236,6 +1204,7 @@ const onboardingUiStrings = {
     guideClosePlayer: "Нажмите X, чтобы закрыть плеер и вернуться на главную.",
   },
 };
+risolviNomeComune(onboardingUiStrings);
 
 function getUiStrings(languageCode = "IT") {
   const baseStrings = uiStrings[languageCode] || uiStrings.IT;
@@ -3889,14 +3858,14 @@ function updateTransitionArtwork() {
   }
 
   miniPlayerArtwork.src = TRANSITION_ARTWORK_PATH;
-  miniPlayerArtwork.alt = "Logo del Comune di Vicopisano";
+  miniPlayerArtwork.alt = "Logo del Comune di " + COMUNE_NOME;
   delete miniPlayerArtwork.dataset.shape;
   miniPlayerTitleTrack.textContent = getInterludeTitle();
   miniPlayerTitle.title = miniPlayerTitleTrack.textContent;
   miniPlayerTitle.setAttribute("aria-label", miniPlayerTitleTrack.textContent);
   updateMiniPlayerTitleOverflow();
   detailArtworkImage.src = TRANSITION_ARTWORK_PATH;
-  detailArtworkImage.alt = "Stemma di Vicopisano";
+  detailArtworkImage.alt = "Stemma di " + COMUNE_NOME;
   delete detailArtworkImage.dataset.shape;
   detailMascotImage.src = MASCOT_FRAME_PATHS[currentMascotFrame] || MASCOT_REST_FRAME;
   detailMascotImage.alt = "Mascotte animata di Brunelleschi";
@@ -3979,8 +3948,8 @@ function updateMediaSession(tappa, selectedOption) {
 
   navigator.mediaSession.metadata = new MediaMetadata({
     title: isTransitionAudioActive ? getInterludeTitle() : getStopTitle(tappa),
-    artist: "Travel Podcasting Vicopisano",
-    album: "Percorso di Vicopisano",
+    artist: "Travel Podcasting " + COMUNE_NOME,
+    album: "Percorso di " + COMUNE_NOME,
     artwork: [
       {
         src: isTransitionAudioActive ? TRANSITION_ARTWORK_PATH : `assets/lock/tappa-${tappa.numero}.png`,
@@ -5283,7 +5252,7 @@ const EMAIL_GATE_ENDPOINT = "https://script.google.com/macros/s/AKfycbzPt23L6MBA
 const emailCollectionEndpoint = typeof window.__vicopisanoEmailEndpoint === "string"
   ? window.__vicopisanoEmailEndpoint
   : (EMAIL_GATE_ENABLED ? EMAIL_GATE_ENDPOINT : "");
-const emailStepDoneStorageKey = "vicopisano-email-step-done";
+const emailStepDoneStorageKey = COMUNE_SLUG + "-email-step-done";
 const emailAddressPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const emailUiStrings = {
   title: "Resta aggiornato sul percorso",
@@ -5395,7 +5364,7 @@ function bindOnboardingAccessibility() {
   });
 }
 
-const onboardingCompleteStorageKey = "vicopisano-onboarding-completed";
+const onboardingCompleteStorageKey = COMUNE_SLUG + "-onboarding-completed";
 function showOnboardingIfNeeded() {
   if (!onboardingOverlay || !shouldShowOnboarding()) {
     return;
