@@ -168,7 +168,7 @@
 - Repository GitHub pubblica: https://github.com/balestripietro-commits/vicopisano-travel-podcasting.
 - Sito: https://balestripietro-commits.github.io/vicopisano-travel-podcasting/.
 - GitHub Actions compila `npm run build` e pubblica `dist/` a ogni push su `main`; workflow in `.github/workflows/deploy-pages.yml`.
-- Il deploy GitHub Pages è attivo dal 21 ottobre 2026 ed è l'unico canale di pubblicazione. Il QR in `assets/qr-demo-travel-podcasting.png` va verificato: puntava al vecchio indirizzo Netlify.
+- Il deploy GitHub Pages è attivo dal 21 ottobre 2026 ed è l'unico canale di pubblicazione. Dominio: `travelpodcasting.it/vicopisano/` (Cloudflare davanti a GitHub Pages). QR: `scripts/genera-qr.py` → `qr/vicopisano/`; il QR demo in `assets/` punta al dominio.
 
 ## Revisione prima della pubblicazione (25/11/2026)
 - `tp-controlli.js` / `tp-controlli.css` (identici in ogni sito): velocità con menu a tendina accanto alla durata, cinque comandi del player centrati, legenda delle forme sotto la mappa, riga «Racconta … · voce generata con l'intelligenza artificiale» nel player, nota AI sotto la presentazione, piè di pagina con titolare (Pietro Balestri, libero professionista, P.IVA 02589890504) e link a privacy e cookie. Narratore in `window.TP_SITE.narrator`.

@@ -2208,8 +2208,13 @@ function focusSelectedSegmentCentered(tappa) {
       return;
     }
     const rect = blocker.getBoundingClientRect();
-    if (rect.width > 0 && rect.top < freeBottom && rect.top > mapRect.top + size.y * 0.3) {
-      freeBottom = rect.top;
+    // Il pannello può essere ancora in animazione di salita: si usa la sua posizione finale
+    // (ancorato in basso, altezza di layout) per non lasciare tappe sotto il pannello.
+    const settledTop = blocker === playerSheet && rect.width > 0
+      ? Math.min(rect.top, mapRect.bottom - blocker.offsetHeight)
+      : rect.top;
+    if (rect.width > 0 && settledTop < freeBottom && settledTop > mapRect.top + size.y * 0.3) {
+      freeBottom = settledTop;
     }
   });
   const freeHeight = Math.max(160, freeBottom - mapRect.top);
@@ -2527,7 +2532,17 @@ function setMobileMapPlayerMode(isEnabled) {
   updatePlayerMapButtonPresentation();
   syncMapLiveCaption();
   schedulePlayerTitleOverflow();
-  if (enabled) window.requestAnimationFrame(syncMobileMapDockHeight);
+  if (enabled) {
+    window.requestAnimationFrame(syncMobileMapDockHeight);
+    // La mappa è appena passata a schermo intero: senza ricentrarla restava con lo zoom e il
+    // centro della scheda piccola, con tappe nascoste sotto il pannello. Si attende l'altezza finale.
+    window.setTimeout(() => {
+      if (!isMobileMapPlayerMode() || !map) return;
+      map.invalidateSize();
+      const tappa = tappe.find((item) => item.numero === activeStopNumber);
+      if (tappa && activeRouteLayer) focusSelectedSegmentCentered(tappa);
+    }, 380);
+  }
   if (!enabled && overlayOpen && isMobileMapViewport()) {
     // The cue may already be selected while the transcript is hidden in map
     // mode. Re-measure its scrollport after the listening layout is visible,
