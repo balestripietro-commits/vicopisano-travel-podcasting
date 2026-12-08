@@ -89,3 +89,6 @@ Regole per chi scrive codice o testi:
 - Nuove costanti con dati di un comune (tappe, testi di una tappa, coordinate) vanno in `comune.js`, non in `app.js`.
 - `comune.js` si carica in `index.html` prima di `app.js`; va nell'elenco di `build-static.mjs` e il controllo `scripts/check-links.mjs` lo legge.
 - Restano ancora col nome del comune, per ora: `window.VICOPISANO_MULTILINGUAL` (`multilingual-data.js`), `window.__vicopisanoEmailEndpoint` (usato dai test) e i testi di `index.html` e `brand-extras.js`.
+
+## Nuovo comune
+Per creare il repo di un comune nuovo: `node scripts/nuovo-comune.mjs --slug <slug> --nome "<Nome>" --out <cartella>` e poi `CHECKLIST_NUOVO_COMUNE.md`.
