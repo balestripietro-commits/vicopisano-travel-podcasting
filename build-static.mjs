@@ -19,6 +19,7 @@ const rootFiles = [
   "mascotte_vicopisano.webp",
   "tp-controlli.js",
   "tp-avvio.js",
+  "tp-dominio.js",
   "tp-sito.js",
   "tp-controlli.css",
   "fonts-google.css",
