@@ -3882,6 +3882,7 @@ function updateTransitionArtwork() {
   detailArtworkImage.src = TRANSITION_ARTWORK_PATH;
   detailArtworkImage.alt = "Stemma di " + COMUNE_NOME;
   delete detailArtworkImage.dataset.shape;
+  renderPhotoCredit(null);
   detailMascotImage.src = MASCOT_FRAME_PATHS[currentMascotFrame] || MASCOT_REST_FRAME;
   detailMascotImage.alt = "Mascotte animata di Brunelleschi";
   detailNumber.textContent = "";
@@ -6834,6 +6835,35 @@ function closePlayerOverlay({ returnToGuideHome = false, returnToMap = false } =
   playerCloseTransitionTimer = window.setTimeout(finishClose, 340);
 }
 
+const PHOTO_CREDITS = typeof creditiFoto !== "undefined" ? creditiFoto : {};
+const detailPhotoCredit = document.getElementById("detail-photo-credit");
+
+function renderPhotoCredit(tappa) {
+  if (!detailPhotoCredit) return;
+  const credit = tappa ? PHOTO_CREDITS[tappa.numero] : null;
+  detailPhotoCredit.replaceChildren();
+  if (!credit || !credit.autore) {
+    detailPhotoCredit.hidden = true;
+    return;
+  }
+  const isItalian = currentLanguage === "IT";
+  const link = (text, href) => {
+    if (!href) return document.createTextNode(text);
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = text;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  };
+  const parts = [document.createTextNode((isItalian ? "Foto: " : "Photo: ")), link(credit.autore, credit.url)];
+  if (credit.fonte) parts.push(document.createTextNode(" · " + credit.fonte));
+  if (credit.licenza) parts.push(document.createTextNode(" · "), link(credit.licenza, credit.licenzaUrl));
+  if (credit.modificata) parts.push(document.createTextNode(isItalian ? " · ritagliata" : " · cropped"));
+  detailPhotoCredit.append(...parts);
+  detailPhotoCredit.hidden = false;
+}
+
 function updateMiniPlayer(tappa, selectedOption) {
   setTransitionAudioMode(false);
   playerTranscriptDock.hidden = false;
@@ -6851,6 +6881,7 @@ function updateMiniPlayer(tappa, selectedOption) {
   detailArtworkImage.src = artworkSrc;
   detailArtworkImage.alt = `Immagine tappa ${tappa.numero}`;
   detailArtworkImage.dataset.shape = getPhotoShape(tappa.titolo);
+  renderPhotoCredit(tappa);
 
   if (detailMascotImage) {
     detailMascotImage.src = MASCOT_FRAME_PATHS[currentMascotFrame] || MASCOT_REST_FRAME;

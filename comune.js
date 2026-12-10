@@ -286,3 +286,34 @@ const stopTitles = {
   7: { IT: "Torri Gemelle", EN: "Twin Towers", DE: "Zwillingstürme", FR: "Tours jumelles", ES: "Torres Gemelas", PT: "Torres Gémeas", RU: "Башни-близнецы" },
   8: { IT: "Palazzo Comunale Vicopisano", EN: "Vicopisano Town Hall", DE: "Rathaus von Vicopisano", FR: "Palais communal de Vicopisano", ES: "Ayuntamiento de Vicopisano", PT: "Câmara Municipal de Vicopisano", RU: "Мэрия Викописано" },
 };
+
+// Crediti delle foto delle tappe (licenze che chiedono di citare l'autore).
+// Chiave: numero della tappa. Campi: autore, fonte, url (scheda del file),
+// licenza, licenzaUrl, modificata (true se la foto è ritagliata o elaborata).
+// Le tappe senza voce qui non mostrano crediti.
+const creditiFoto = {
+  4: {
+    autore: "Sailko",
+    fonte: "Wikimedia Commons",
+    url: "https://commons.wikimedia.org/wiki/File:Vicopisano,_rocca_del_brunelleschi_03.JPG",
+    licenza: "CC BY-SA 3.0",
+    licenzaUrl: "https://creativecommons.org/licenses/by-sa/3.0/deed.it",
+    modificata: true,
+  },
+  6: {
+    autore: "LigaDue",
+    fonte: "Wikimedia Commons",
+    url: "https://commons.wikimedia.org/wiki/File:VicopisanoSantaMaria2.jpg",
+    licenza: "CC BY-SA 4.0",
+    licenzaUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.it",
+    modificata: true,
+  },
+  8: {
+    autore: "Elleelle1980",
+    fonte: "Wikimedia Commons",
+    url: "https://commons.wikimedia.org/wiki/File:Palazzo_comunale_Vicopisano.jpg",
+    licenza: "CC BY-SA 4.0",
+    licenzaUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.it",
+    modificata: true,
+  },
+};
