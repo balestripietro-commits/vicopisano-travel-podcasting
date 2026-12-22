@@ -308,6 +308,10 @@ const creditiFoto = {
     licenzaUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.it",
     modificata: true,
   },
+  7: {
+    // Foto delle Torri Gemelle: uso consentito dall'autrice, che chiede di essere indicata.
+    autore: "Valentina Cosenza",
+  },
   8: {
     autore: "Elleelle1980",
     fonte: "Wikimedia Commons",
