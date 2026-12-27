@@ -23,6 +23,8 @@ const rootFiles = [
   "tp-dominio.js",
   "tp-sito.js",
   "tp-controlli.css",
+  "mascotte-3d.js",
+  "mascotte-3d.css",
   "fonts-google.css",
 ];
 const runtimeDirectories = ["assets", "audio", "condivisione", "tappa"];
