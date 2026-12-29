@@ -1,9 +1,12 @@
+// Codice comune a tutti i siti dei Comuni. NON si modifica qui: la fonte è il repo di Vicopisano (vedi SITO_COMUNE.md).
+// Ciò che cambia da un Comune all'altro sta in tp-sito.js, comune.js, sito.json e nel tema.
 const COMUNE_SLUG = (window.TP_SITE && window.TP_SITE.slug) || "comune";
 const COMUNE_NOME = (window.TP_SITE && window.TP_SITE.name) || "";
+const NARRATORE = (window.TP_SITE && window.TP_SITE.narrator) || "La mascotte";
 function risolviNomeComune(o) {
   for (const k in o) {
     const v = o[k];
-    if (typeof v === "string") o[k] = v.split("{comune}").join(COMUNE_NOME);
+    if (typeof v === "string") o[k] = v.split("{comune}").join(COMUNE_NOME).split("{tappe}").join(String(tappe.length));
     else if (v && typeof v === "object") risolviNomeComune(v);
   }
   return o;
@@ -222,37 +225,34 @@ const playerSheet = document.querySelector(".player-sheet");
 
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 const DEFAULT_PLAYBACK_RATE = 1;
-const TRANSITION_AUDIO_PATH = "audio/it/transition_between_stops.mp3";
-const TRANSITION_ARTWORK_PATH = (window.TP_SITE && window.TP_SITE.logo) || "logo_vicopisano.webp";
-const TRANSITION_MOUTH_CUES_PATH = "audio/cues/transition_between_stops.json";
-const TRANSITION_TRANSCRIPT = {
-  segments: [
-    {
-      start: 0,
-      end: 5,
-      text: "Questa traccia fa parte dell'itinerario audio realizzato dal Comune di " + COMUNE_NOME + ".",
-    },
-    {
-      start: 5.5,
-      end: 8.8,
-      text: "Quando siete pronti, raggiungete la prossima tappa.",
-    },
-  ],
-};
+// Cambia quando si rifanno audio, sottotitoli o immagini di blocco schermo: senza una versione nuova,
+// browser e Cloudflare possono servire per ore i file precedenti. La calcola scripts/genera.mjs.
+const CONTENT_VERSION = document.documentElement.dataset.vContenuti || "";
+const withContentVersion = (filePath) => (!CONTENT_VERSION || filePath.includes("?") ? filePath : `${filePath}?v=${CONTENT_VERSION}`);
+const TRANSITION_ARTWORK_PATH = (window.TP_SITE && window.TP_SITE.logo) || "";
+
+// Sotto le tessere c'è una mappa ferma del percorso: resta visibile se OpenStreetMap non risponde o manca la rete,
+// e copre le righe chiare tra una tessera e l'altra. Si carica a pagina pronta, o subito se una tessera manca.
+const fallbackMapLayer = (() => {
+  if (typeof mappaDiRiserva === "undefined") return null;
+  map.createPane("riserva").style.zIndex = 150;
+  const layer = L.imageOverlay(withContentVersion(mappaDiRiserva.file), mappaDiRiserva.limiti, { pane: "riserva", interactive: false, alt: "" });
+  const show = () => { if (!map.hasLayer(layer)) layer.addTo(map); };
+  baseTileLayer.once("tileerror", show);
+  if (navigator.onLine) window.addEventListener("load", () => setTimeout(show, 2500));
+  else show();
+  return layer;
+})();
+
 // Narrations, subtitles and the two reusable interludes are supplied together.
 // A language is enabled only when its complete route has been prepared.
-const multilingualCatalog = window.VICOPISANO_MULTILINGUAL || { tracks: [], interludes: {}, readyLanguages: [] };
+const multilingualCatalog = window.TP_MULTILINGUAL || { tracks: [], interludes: {}, readyLanguages: [] };
 function isLanguageReady(code) {
   return code === "IT" || multilingualCatalog.readyLanguages.includes(code);
 }
 let activeInterlude = null;
 function getInterlude(kind = "between") {
-  if (currentLanguage === "IT") {
-    return kind === "between" ? {
-      title: "In cammino verso la prossima tappa", audio: TRANSITION_AUDIO_PATH,
-      cues: TRANSITION_MOUTH_CUES_PATH, transcript: TRANSITION_TRANSCRIPT,
-    } : null;
-  }
+  if (currentLanguage === "IT") return intermezziItaliani[kind] || null; // comune.js
   return multilingualCatalog.interludes[currentLanguage]?.[kind] || null;
 }
 function getInterludeTitle() {
@@ -312,16 +312,12 @@ let mobileTranscriptSource = null;
 const mapTranscriptCache = new Map();
 const mapCaptionPageCache = new WeakMap();
 
-const MAP_TRANSCRIPT_SOURCES = [
-  { stop: 1, language: "IT", audio: "audio/it/01_torre_quattro_porte.mp3", source: "audio/transcripts/01_torre_quattro_porte_it.json" },
-  { stop: 2, language: "IT", audio: "audio/it/02_torre_camminamento_soccorso.mp3", source: "audio/transcripts/02_torre_camminamento_soccorso_it.json" },
-  { stop: 3, language: "IT", audio: "audio/it/03_palazzo_pretorio.mp3", source: "audio/transcripts/03_palazzo_pretorio_it.json" },
-  { stop: 4, language: "IT", audio: "audio/it/04_rocca_brunelleschi.mp3", source: "audio/transcripts/04_rocca_brunelleschi_it.json" },
-  { stop: 5, language: "IT", audio: "audio/it/05_torre_orologio.mp3", source: "audio/transcripts/05_torre_orologio_it.json" },
-  { stop: 6, language: "IT", audio: "audio/it/06_pieve_santa_maria.mp3", source: "audio/transcripts/06_pieve_santa_maria_it.json" },
-  { stop: 7, language: "IT", audio: "audio/it/07_torri_gemelle.mp3", source: "audio/transcripts/07_torri_gemelle_it.json" },
-  { stop: 8, language: "IT", audio: "audio/it/08_palazzo_comunale.mp3", source: "audio/transcripts/08_palazzo_comunale_it.json" }
-];
+const MAP_TRANSCRIPT_SOURCES = tappe.map((tappa) => ({
+  stop: tappa.numero,
+  language: "IT",
+  audio: tappa.fileAudio,
+  source: tappa.fileAudio.replace("audio/it/", "audio/transcripts/").replace(".mp3", "_it.json"),
+}));
 MAP_TRANSCRIPT_SOURCES.push(...multilingualCatalog.tracks
   .filter((track) => track.subtitleSource)
   .map((track) => ({ stop: track.stop, language: track.code, audio: track.audio, source: track.subtitleSource })));
@@ -343,7 +339,7 @@ let mapSelectionTooltip = null;
 let mapSelectionTooltipFadeTimer = null;
 let mapSelectionTooltipCloseTimer = null;
 
-const MASCOT_ASSET_VERSION = "20261229-ufficiale";
+const MASCOT_ASSET_VERSION = document.documentElement.dataset.vMascotte || "";
 const MASCOT_FRAME_BASE_PATH = "assets/mascotte-mouth";
 const MASCOT_REST_FRAME = `${MASCOT_FRAME_BASE_PATH}/mascotte_B.webp?v=${MASCOT_ASSET_VERSION}`;
 const MASCOT_FRAME_PATHS = {
@@ -381,30 +377,16 @@ const WHITE_ARTWORK =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200"><rect width="1200" height="1200" fill="#ffffff"/><rect x="24" y="24" width="1152" height="1152" rx="48" fill="none" stroke="#edf0f2" stroke-width="18"/></svg>'
   );
-const STOP_ARTWORKS = {
-  1: "assets/tappe/tappa-1-forma.webp",
-  2: "assets/tappe/tappa-2-forma.webp",
-  3: "tappa_3_palazzo_pretorio.webp",
-  4: "assets/tappe/tappa-4-forma.webp",
-  5: "assets/tappe/tappa-5-forma.webp",
-  6: "tappa_6_parrocchia_di_santa_maria_addolorata_e_san_giovanni_apostolo.webp",
-  7: "assets/tappe/tappa-7-forma.webp",
-  8: "tappa_7_palazzo_comunale.webp",
-
-};
 
 const uiStrings = {
   IT: {
     prototype: "",
-    introLead: "Sono Filippo Brunelleschi.",
-    intro:
-      "Vieni con me alla scoperta di {comune}:\ntra torri, camminamenti e storie nascoste,\nti accompagnerò tappa dopo tappa.",
     instructionsTitle: "Istruzioni",
     instructionsText:
-      "La mappa mostra l’intero percorso, con le tappe da 1 a 8. Puoi selezionare una tappa dalla lista oppure cliccare direttamente sulla mappa: il sito evidenzierà il punto scelto, centrerà la visuale e aprirà i contenuti dedicati.",
+      "La mappa mostra l’intero percorso, con le tappe da 1 a {tappe}. Puoi selezionare una tappa dalla lista oppure cliccare direttamente sulla mappa: il sito evidenzierà il punto scelto, centrerà la visuale e aprirà i contenuti dedicati.",
     routeTitle: "Tappe del percorso",
     stopLabel: "Tappa",
-    routeSubtitle: "8 punti di ascolto lungo il borgo.",
+    routeSubtitle: "{tappe} punti di ascolto lungo il borgo.",
     shareTitle: "Condividi con i tuoi amici",
     locateMe: "Trova la mia posizione",
     locatingMe: "Sto cercando la tua posizione...",
@@ -475,15 +457,12 @@ const uiStrings = {
   },
   EN: {
     prototype: "",
-    introLead: "I am Filippo Brunelleschi.",
-    intro:
-      "Come and explore {comune}.\nI'll guide you through towers, walkways\nand hidden stories, one stop at a time.",
     instructionsTitle: "Instructions",
     instructionsText:
-      "The map shows the full route, with stops from 1 to 8. You can select a stop from the list or click directly on the map: the site will highlight the chosen point, center the view, and open the dedicated content.",
+      "The map shows the full route, with stops from 1 to {tappe}. You can select a stop from the list or click directly on the map: the site will highlight the chosen point, center the view, and open the dedicated content.",
     routeTitle: "Route Stops",
     stopLabel: "Stop",
-    routeSubtitle: "8 listening points in the village.",
+    routeSubtitle: "{tappe} listening points in the village.",
     shareTitle: "Share with your friends",
     locateMe: "Find my location",
     locatingMe: "Looking for your location...",
@@ -554,15 +533,12 @@ const uiStrings = {
   },
   DE: {
     prototype: "",
-    introLead: "Ich bin Filippo Brunelleschi.",
-    intro:
-      "Entdecken Sie {comune} mit mir:\nTürme, Wehrgänge und verborgene Geschichten –\nStation für Station.",
     instructionsTitle: "Anleitung",
     instructionsText:
-      "Die Karte zeigt die gesamte Route mit den Stationen 1 bis 8. Sie können eine Station aus der Liste wählen oder direkt auf die Karte klicken: Die Website hebt den gewählten Punkt hervor, zentriert die Ansicht und öffnet die zugehörigen Inhalte.",
+      "Die Karte zeigt die gesamte Route mit den Stationen 1 bis {tappe}. Sie können eine Station aus der Liste wählen oder direkt auf die Karte klicken: Die Website hebt den gewählten Punkt hervor, zentriert die Ansicht und öffnet die zugehörigen Inhalte.",
     routeTitle: "Stationen der Route",
     stopLabel: "Station",
-    routeSubtitle: "8 Hörstationen im Ort.",
+    routeSubtitle: "{tappe} Hörstationen im Ort.",
     shareTitle: "Teile es mit deinen Freunden",
     locateMe: "Meinen Standort finden",
     locatingMe: "Standort wird gesucht...",
@@ -633,15 +609,12 @@ const uiStrings = {
   },
   FR: {
     prototype: "",
-    introLead: "Je suis Filippo Brunelleschi.",
-    intro:
-      "Suivez-moi à {comune} :\nentre tours, chemins de ronde et histoires cachées,\nje vous guide d’étape en étape.",
     instructionsTitle: "Instructions",
     instructionsText:
       "La carte montre l’itinéraire complet de 1 à 7. Lorsque vous choisissez une étape, le site la met en évidence, centre la carte sur le point correspondant et ouvre les détails.",
     routeTitle: "Étapes du parcours",
     stopLabel: "Étape",
-    routeSubtitle: "8 points d’écoute dans le bourg.",
+    routeSubtitle: "{tappe} points d’écoute dans le bourg.",
     shareTitle: "Partagez avec vos amis",
     locateMe: "Trouver ma position",
     locatingMe: "Recherche de votre position...",
@@ -712,15 +685,12 @@ const uiStrings = {
   },
   ES: {
     prototype: "",
-    introLead: "Soy Filippo Brunelleschi.",
-    intro:
-      "Descubre {comune} conmigo:\nentre torres, caminos de ronda e historias ocultas,\nte guiaré de parada en parada.",
     instructionsTitle: "Instrucciones",
     instructionsText:
-      "El mapa muestra el recorrido completo del 1 al 8. Cuando eliges una etapa, el sitio la resalta, centra el mapa en el punto correspondiente y abre los detalles.",
+      "El mapa muestra el recorrido completo del 1 al {tappe}. Cuando eliges una etapa, el sitio la resalta, centra el mapa en el punto correspondiente y abre los detalles.",
     routeTitle: "Etapas del recorrido",
     stopLabel: "Etapa",
-    routeSubtitle: "8 puntos de escucha en el pueblo.",
+    routeSubtitle: "{tappe} puntos de escucha en el pueblo.",
     shareTitle: "Compártelo con tus amigos",
     locateMe: "Encontrar mi posición",
     locatingMe: "Buscando tu posición...",
@@ -791,15 +761,12 @@ const uiStrings = {
   },
   PT: {
     prototype: "",
-    introLead: "Sou Filippo Brunelleschi.",
-    intro:
-      "Vem descobrir {comune} comigo:\nentre torres, caminhos de ronda e histórias escondidas,\nacompanho-te de paragem em paragem.",
     instructionsTitle: "Instruções",
     instructionsText:
-      "O mapa mostra o percurso completo de 1 a 8. Quando você escolhe uma etapa, o site a destaca, centraliza o mapa no ponto correspondente e abre os detalhes.",
+      "O mapa mostra o percurso completo de 1 a {tappe}. Quando você escolhe uma etapa, o site a destaca, centraliza o mapa no ponto correspondente e abre os detalhes.",
     routeTitle: "Etapas do percurso",
     stopLabel: "Etapa",
-    routeSubtitle: "8 pontos de escuta na vila.",
+    routeSubtitle: "{tappe} pontos de escuta na vila.",
     shareTitle: "Partilha com os teus amigos",
     locateMe: "Encontrar minha localização",
     locatingMe: "Buscando sua localização...",
@@ -870,15 +837,12 @@ const uiStrings = {
   },
   RU: {
     prototype: "",
-    introLead: "Я Филиппо Брунеллески.",
-    intro:
-      "Откройте для себя Викописано:\nбашни, крепостные стены и тайные истории.\nЯ буду вашим проводником.",
     instructionsTitle: "Инструкции",
     instructionsText:
       "Карта показывает полный маршрут с остановками от 1 до 7. Выберите остановку в списке или нажмите на маркер: сайт выделит точку, отцентрирует карту и откроет соответствующие материалы.",
     routeTitle: "Остановки маршрута",
     stopLabel: "Остановка",
-    routeSubtitle: "8 точек прослушивания в поселке.",
+    routeSubtitle: "{tappe} точек прослушивания в поселке.",
     shareTitle: "Поделиться с друзьями",
     locateMe: "Найти мое местоположение",
     locatingMe: "Поиск вашего местоположения...",
@@ -948,6 +912,8 @@ const uiStrings = {
     },
   },
 };
+// Le presentazioni della mascotte sono del Comune (testiComune in comune.js); dove manca una lingua vale l'italiano.
+Object.keys(uiStrings).forEach((code) => Object.assign(uiStrings[code], testiComune.IT, testiComune[code]));
 risolviNomeComune(uiStrings);
 
 const statusMessages = {
@@ -1675,6 +1641,11 @@ function showMapSelectionLabel(tappa, marker) {
 function getStatusMessage(statusKey) {
   if (!statusKey) {
     return "";
+  }
+
+  // Con il percorso scaricato la mancanza di rete non è un problema: lo si dice.
+  if (statusKey === "offlineStatus" && window.TPSenzaRete?.pronto()) {
+    return window.TPSenzaRete.avviso();
   }
 
   const localizedStatusMessages = statusMessages[currentLanguage] || statusMessages.IT;
@@ -3770,7 +3741,7 @@ function loadMascotCues(cuePath) {
     return mascotCueCache.get(cuePath);
   }
 
-  const cuePromise = fetch(cuePath)
+  const cuePromise = fetch(withContentVersion(cuePath))
     .then((response) => (response.ok ? response.json() : null))
     .then((data) => (Array.isArray(data?.mouthCues) ? data.mouthCues : []))
     .catch(() => []);
@@ -3939,13 +3910,13 @@ function updateTransitionArtwork() {
   delete detailArtworkImage.dataset.shape;
   renderPhotoCredit(null);
   detailMascotImage.src = MASCOT_FRAME_PATHS[currentMascotFrame] || MASCOT_REST_FRAME;
-  detailMascotImage.alt = "Mascotte animata di Brunelleschi";
+  detailMascotImage.alt = `${NARRATORE}, guida dell’itinerario`;
   detailNumber.textContent = "";
   detailTitleText.textContent = getInterludeTitle();
   detailTitle.title = detailTitleText.textContent;
   detailDuration.textContent = "";
   detailDuration.hidden = true;
-  detailDescription.textContent = (activeInterlude?.transcript || TRANSITION_TRANSCRIPT).segments.map(({ text }) => text).join(" ");
+  detailDescription.textContent = (activeInterlude?.transcript?.segments || []).map(({ text }) => text).join(" ");
   playerTranscriptDock.hidden = false;
   setDetailArtworkMode("photo");
   schedulePlayerTitleOverflow();
@@ -4023,7 +3994,7 @@ function updateMediaSession(tappa, selectedOption) {
     album: "Percorso di " + COMUNE_NOME,
     artwork: [
       {
-        src: isTransitionAudioActive ? TRANSITION_ARTWORK_PATH : `assets/lock/tappa-${tappa.numero}.png`,
+        src: isTransitionAudioActive ? TRANSITION_ARTWORK_PATH : withContentVersion(`assets/lock/tappa-${tappa.numero}.png`),
         sizes: "512x512",
         type: isTransitionAudioActive ? "image/jpeg" : "image/png",
       },
@@ -4751,7 +4722,7 @@ function loadMapTranscript(tappa, selectedOption) {
   if (!mapTranscriptCache.has(source.source)) {
     mapTranscriptCache.set(
       source.source,
-      fetch(source.source)
+      fetch(withContentVersion(source.source))
         .then((response) => {
           if (!response.ok) {
             throw new Error(`Unable to load transcript: ${response.status}`);
@@ -4987,7 +4958,7 @@ function startTransitionAudio(nextStop, kind = "between") {
   const transitionAudio = document.createElement("audio");
   transitionAudio.controls = false;
   transitionAudio.preload = "auto";
-  transitionAudio.src = interlude.audio;
+  transitionAudio.src = withContentVersion(interlude.audio);
   transitionAudio.dataset.mouthCues = interlude.cues;
   transitionAudio.dataset.transitionAudio = "true";
   transitionAudio.dataset.interludeKind = kind;
@@ -5343,13 +5314,13 @@ onboardingGuideYes?.addEventListener("click", () => answerGuideQuestion(true));
 onboardingGuideNo?.addEventListener("click", () => answerGuideQuestion(false));
 
 // Sportello email: primo passo dell'onboarding, prima della scelta lingua. Spento di default.
-// Per riattivarlo impostare EMAIL_GATE_ENABLED a true. Le email vanno nel Foglio Google "Iscrizioni Vicopisano"
+// Per riattivarlo impostare EMAIL_GATE_ENABLED a true. Le email vanno nel Foglio Google "Iscrizioni Vicopisano" (condiviso: la colonna Pagina distingue il sito)
 // tramite l'app web Google Apps Script (apps-script/raccolta-email.gs); la colonna Pagina distingue il sito.
 const EMAIL_GATE_ENABLED = false;
 const EMAIL_GATE_ENDPOINT = "https://script.google.com/macros/s/AKfycbzPt23L6MBAYVXcaDSrjTOw_rhOGcEvtSL-dTA4_4ixfo6YY3wqFBTHnNF-U_meQ4IQ/exec";
-// I test possono forzare un endpoint con window.__vicopisanoEmailEndpoint.
-const emailCollectionEndpoint = typeof window.__vicopisanoEmailEndpoint === "string"
-  ? window.__vicopisanoEmailEndpoint
+// I test possono forzare un endpoint con window.__tpEmailEndpoint.
+const emailCollectionEndpoint = typeof window.__tpEmailEndpoint === "string"
+  ? window.__tpEmailEndpoint
   : (EMAIL_GATE_ENABLED ? EMAIL_GATE_ENDPOINT : "");
 const emailStepDoneStorageKey = COMUNE_SLUG + "-email-step-done";
 const emailAddressPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -6457,7 +6428,7 @@ function renderAudioContent(tappa) {
     narrationPlayedOnce = true;
     audio.preload = "auto";
   }, { once: true });
-  audio.src = selectedOption.fileAudio;
+  audio.src = withContentVersion(selectedOption.fileAudio);
   audio.dataset.mouthCues = getMouthCuePath(selectedOption.fileAudio);
   audio.dataset.audioSession = String(audioSessionToken);
   loadMascotCues(audio.dataset.mouthCues);
@@ -6975,7 +6946,7 @@ function updateMiniPlayer(tappa, selectedOption) {
 
   if (detailMascotImage) {
     detailMascotImage.src = MASCOT_FRAME_PATHS[currentMascotFrame] || MASCOT_REST_FRAME;
-    detailMascotImage.alt = `Mascotte animata di Brunelleschi per tappa ${tappa.numero}`;
+    detailMascotImage.alt = `${NARRATORE}, guida dell’itinerario per tappa ${tappa.numero}`;
   }
 
   updateMiniPlayerPlayback();
@@ -7658,7 +7629,7 @@ function renderMap() {
 
   const routeLayer = L.polyline(displayRouteCoordinates.map(([longitude, latitude]) => [latitude, longitude]), {
     className: "map-route-base",
-    color: "#216f62",
+    color: getComputedStyle(document.documentElement).getPropertyValue("--tp-map-route").trim() || "#216f62",
     weight: 5,
     opacity: 0.8,
     lineCap: "round",

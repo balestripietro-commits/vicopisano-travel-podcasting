@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+const { slug } = JSON.parse(readFileSync("sito/dati.json", "utf8"));
 
 const port = Number(process.env.E2E_PORT || 4173);
 const remoteBaseURL = process.env.E2E_BASE_URL
@@ -11,11 +14,11 @@ const storageState = {
   origins: [
     {
       origin: new URL(baseURL).origin,
-      localStorage: [{ name: "vicopisano-email-step-done", value: "true" }],
+      localStorage: [{ name: `${slug}-email-step-done`, value: "true" }],
     },
   ],
 };
-const staticRoot = process.env.E2E_STATIC_ROOT || ".";
+const staticRoot = process.env.E2E_STATIC_ROOT || "dist";
 const lowMobileSpec = /low-mobile\.spec\.mjs/;
 const productionSmokeSpec = /production-smoke\.spec\.mjs/;
 const externalLinksSpec = /external-links\.spec\.mjs/;
@@ -37,7 +40,8 @@ export default defineConfig({
   use: {
     baseURL,
     storageState,
-    channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || "chrome",
+    serviceWorkers: "block", // l'ascolto senza rete ha una prova sua (senza-rete.spec.mjs)
+    ...(process.env.E2E_SAFARI ? {} : { channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || "chrome" }),
     headless: true,
     locale: "it-IT",
     screenshot: "only-on-failure",
@@ -82,5 +86,9 @@ export default defineConfig({
         channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || "chrome",
       },
     },
+    // Il motore di Safari: su iPhone l'audio scaricato segue regole più severe. Gira su GitHub (E2E_SAFARI=1).
+    ...(process.env.E2E_SAFARI
+      ? [{ name: "iphone-safari", testMatch: [/senza-rete\.spec\.mjs/, /access-flow\.spec\.mjs/], use: { ...devices["iPhone 14"], launchOptions: { args: [] } } }]
+      : []),
   ],
 });

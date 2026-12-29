@@ -1,0 +1,15 @@
+[
+  ".github/workflows/deploy-pages.yml", ".github/workflows/e2e.yml", ".gitignore",
+  "app.js", "brand-extras.js", "brand-guide.js", "tp-avvio.js", "tp-controlli.js", "tp-dominio.js", "tp-scarica.js", "sw.js",
+  "mascotte-3d.js", "mascotte-3d-avvio.js",
+  "style.css", "design-system.css", "tp-controlli.css", "mascotte-3d.css", "fonts-google.css",
+  "modello", "scripts/genera.mjs", "scripts/testi-guida.mjs", "scripts/check-links.mjs", "scripts/verifica-comuni.mjs", "scripts/alleggerisci-3d.mjs", "scripts/genera-riserva-mappa.mjs",
+  "build-static.mjs", "dev-server.mjs", "playwright.config.mjs", "package.json", "package-lock.json", "netlify.toml",
+  "assets/fonts", "assets/leaflet", "assets/share-facebook.svg", "assets/share-linkedin.svg", "assets/share-whatsapp.webp", "assets/share-x.svg",
+  "assets/mascotte-3d/LICENZA-three.txt", "assets/mascotte-3d/bocca-disegnata.js", "assets/mascotte-3d/three-ridotto.js", "assets/mascotte-3d/decodifica.js",
+  "apps-script/raccolta-email.gs",
+  "tests/e2e/access-flow.spec.mjs", "tests/e2e/accessibility.spec.mjs", "tests/e2e/email-step.spec.mjs", "tests/e2e/helpers.mjs",
+  "tests/e2e/localization-responsive.spec.mjs", "tests/e2e/low-mobile.spec.mjs", "tests/e2e/mobile-layout.spec.mjs",
+  "tests/e2e/player-map.spec.mjs", "tests/e2e/production-smoke.spec.mjs", "tests/e2e/senza-rete.spec.mjs",
+  "tests/e2e/sito.mjs", "tests/e2e/tutorial.spec.mjs"
+]

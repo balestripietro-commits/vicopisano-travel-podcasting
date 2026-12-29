@@ -36,11 +36,11 @@
 @media (max-width: 1023px) {
   .mascotte-3d body:not(.is-transition-audio) .TPPlayerSheet .player-artwork .is-mascot-layer,
   .mascotte-3d body:not(.is-transition-audio) .TPPlayerSheet .player-artwork.is-mascot-mode .is-mascot-layer {
-    inset: auto auto -4% -20%;
+    inset: auto auto -4% var(--tp-mascotte-sinistra);
     width: 62%;
     height: 99%;
   }
-  .mascotte-3d body:not(.is-transition-audio) .TPPlayerSheet .player-artwork { translate: 10% 0; }
+  .mascotte-3d body:not(.is-transition-audio) .TPPlayerSheet .player-artwork { translate: var(--tp-foto-spostata) 0; }
   .mascotte-3d body:not(.is-transition-audio) .TPPlayerSheet .player-artwork-stack:has(.a-busto)::after {
     content: "";
     position: absolute;

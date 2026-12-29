@@ -1,53 +1,39 @@
-// Crea il repo di un nuovo comune partendo da questo sito (il modello).
+// Crea il repo di un nuovo Comune partendo da questo sito (la fonte del codice comune, vedi SITO_COMUNE.md).
 // Uso: node scripts/nuovo-comune.mjs --slug calci --nome "Calci" --out ../calci-travel-podcasting [--narratore "Nome"]
-// Copia il codice, rinomina tema e file del comune, riscrive nome/slug/dominio.
-// I contenuti (tappe, audio, immagini, logo, mascotte) restano da sostituire: vedi CHECKLIST_NUOVO_COMUNE.md.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+// Porta il codice comune e prepara i file del Comune con i dati di ESEMPIO di Vicopisano: poi si segue CHECKLIST_NUOVO_COMUNE.md.
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => (v.startsWith("--") ? [...a, [v.slice(2), arr[i + 1]]] : a), []));
 const { slug, nome, out } = args;
-const narratore = args.narratore || "";
-const dominio = args.dominio || "travelpodcasting.it";
+const narratore = args.narratore || "La guida del percorso";
 if (!/^[a-z0-9]+$/.test(slug || "") || !nome || !out) {
-  console.error('Uso: node scripts/nuovo-comune.mjs --slug calci --nome "Calci" --out ../calci-travel-podcasting [--narratore "Nome"] [--dominio travelpodcasting.it]');
+  console.error('Uso: node scripts/nuovo-comune.mjs --slug calci --nome "Calci" --out ../calci-travel-podcasting [--narratore "Nome"]');
   process.exit(1);
 }
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dest = path.resolve(out);
+process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
 if (existsSync(dest) && readdirSync(dest).length) { console.error(`La cartella ${dest} esiste già e non è vuota.`); process.exit(1); }
 
-// Cosa NON si copia: contenuti, test e prove specifici del comune di partenza.
-const skip = [/^\.git(\/|$)/, /^node_modules(\/|$)/, /^dist(\/|$)/, /^work(\/|$)/, /^audio(\/|$)/, /^qr(\/|$)/, /^tappa(\/|$)/, /^condivisione(\/|$)/,
-  /^tests(\/|$)/, /^docs(\/|$)/, /^tappa_.*\.(webp|jpe?g|png)$/, /^logo_.*\.(webp|png)$/, /^mascotte_.*\.webp$/, /^multilingual-data\.js$/,
-  /^assets\/(og-|lock|qr-)/, /^apps-script(\/|$)/, /^INDEX\.md$/, /^README\.md$/, /^REGISTRO_PROGETTO\.md$/];
-mkdirSync(dest, { recursive: true });
-cpSync(root, dest, { recursive: true, filter: (src) => { const rel = path.relative(root, src); return !rel || !skip.some((r) => r.test(rel)); } });
+const leggi = (f) => readFileSync(f, "utf8");
+const scrivi = (f, testo) => { mkdirSync(path.dirname(path.join(dest, f)), { recursive: true }); writeFileSync(path.join(dest, f), testo); };
+const copia = (da, a = da) => cpSync(da, path.join(dest, a), { recursive: true });
+const rinomina = (s) => s.replaceAll("vicopisano", slug).replaceAll("Vicopisano", nome).replaceAll("Filippo Brunelleschi", narratore);
 
-const Slug = slug, Nome = nome;
-const old = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
-const vecchioSlug = "vicopisano", vecchioNome = "Vicopisano";
-const sostituisci = (file, fn) => { const p = path.join(dest, file); if (existsSync(p)) writeFileSync(p, fn(readFileSync(p, "utf8"))); };
-const rinomina = (s) => s.split(vecchioSlug).join(Slug).split(vecchioNome).join(Nome);
-
-// Tema: <slug> al posto di vicopisano (i colori vanno poi scelti a mano).
-renameSync(path.join(dest, "theme-vicopisano.css"), path.join(dest, `theme-${Slug}.css`));
-sostituisci(`theme-${Slug}.css`, rinomina);
-sostituisci("index.html", (t) => rinomina(t).replace(/Filippo Brunelleschi/g, narratore || "la guida del percorso"));
-sostituisci("build-static.mjs", (t) => t.replace("theme-vicopisano.css", `theme-${Slug}.css`).replace("logo_vicopisano.webp", `logo_${Slug}.webp`).replace("mascotte_vicopisano.webp", `mascotte_${Slug}.webp`));
-sostituisci("tp-sito.js", (t) => t.replace(/window\.TP_SITE = \{[^]*$/, `window.TP_SITE = { slug: "${Slug}", name: "${Nome}", logo: "logo_${Slug}.webp", narrator: "${narratore}", shapes: {}, stopSeconds: {} };\n`));
-sostituisci("app.js", (t) => t.replace('"logo_vicopisano.webp"', `"logo_${Slug}.webp"`));
-sostituisci("package.json", (t) => t.replace(`"name": "${old.name}"`, `"name": "${Slug}-travel-podcasting"`));
-sostituisci("sw.js", rinomina);
-sostituisci("tp-controlli.js", (t) => t.split(`https://${dominio}/${vecchioSlug}/`).join(`https://${dominio}/${Slug}/`));
-sostituisci("brand-extras.js", (t) => t.split(`https://${dominio}/${vecchioSlug}/`).join(`https://${dominio}/${Slug}/`));
-sostituisci("comune.js", (t) => `// ATTENZIONE: dati di ESEMPIO copiati dal modello. Sostituire tappe, descrizioni, titoli, percorso e telecamere con quelli di ${Nome}.\n` + t);
-sostituisci("index.html", (t) => t.split(`https://${dominio}/${Slug}/assets/og-${Slug}.jpg`).join(`https://${dominio}/${Slug}/assets/og-${Slug}.jpg`));
-
-for (const d of ["audio", "condivisione", "tappa", "assets/lock"]) { mkdirSync(path.join(dest, d), { recursive: true }); writeFileSync(path.join(dest, d, ".gitkeep"), ""); }
-// Segnaposto: logo e mascotte del modello, da sostituire (la build ne ha bisogno per partire).
-for (const f of ["logo", "mascotte"]) cpSync(path.join(root, `${f}_vicopisano.webp`), path.join(dest, `${f}_${Slug}.webp`));
-writeFileSync(path.join(dest, "multilingual-data.js"), `// Catalogo delle tracce audio in più lingue di ${Nome}: da compilare quando gli audio sono pronti.\nwindow.VICOPISANO_MULTILINGUAL = {"version":1,"assetVersion":"nuovo","tracks":[],"interludes":{},"readyLanguages":[]};\n`);
-writeFileSync(path.join(dest, "README.md"), `# Travel Podcasting · ${Nome}\n\nSito del percorso audio di ${Nome}, pubblicato su https://${dominio}/${Slug}/.\nCreato dal modello con \`scripts/nuovo-comune.mjs\`. Per completarlo segui CHECKLIST_NUOVO_COMUNE.md.\n`);
-console.log(`Creato ${dest}\nProssimi passi: apri CHECKLIST_NUOVO_COMUNE.md e completa i contenuti di ${Nome}.`);
+// I file del Comune: solo italiano all'inizio, le altre lingue si aggiungono quando audio e testi sono pronti.
+const dati = JSON.parse(rinomina(leggi("sito/dati.json")));
+scrivi("sito/dati.json", `${JSON.stringify({ ...dati, moduliLingue: [], lingue: ["it"], paginaNonTrovata: { titolo: "Qui il percorso si interrompe.", testo: "Questa pagina non esiste. Torniamo alle tappe.", inglese: "This page doesn't exist: let's get back on the route." } }, null, 2)}\n`);
+for (const f of ["sito/apertura.svg", "sito/testata.svg"]) scrivi(f, rinomina(leggi(f)));
+for (const f of ["assets/icone", "assets/lock", "assets/tappe", "assets/mappa", "assets/mascotte-mouth", "CHECKLIST_NUOVO_COMUNE.md"]) copia(f);
+copia("assets/og-vicopisano.jpg", `assets/og-${slug}.jpg`);
+copia("logo_vicopisano.webp", `logo_${slug}.webp`);
+copia("mascotte_vicopisano.webp", `mascotte_${slug}.webp`);
+for (const f of readdirSync(".").filter((n) => /^tappa_\d+_.+\.webp$/.test(n))) copia(f);
+scrivi(`theme-${slug}.css`, rinomina(leggi("theme-vicopisano.css")));
+scrivi("tp-sito.js", rinomina(leggi("tp-sito.js")).replace(/ names: \{[^}]*\},/, ""));
+scrivi("comune.js", `// ATTENZIONE: dati di ESEMPIO copiati da Vicopisano. Sostituire tappe, descrizioni, titoli, foto, percorso e telecamere con quelli di ${nome}.\n${leggi("comune.js")}`);
+scrivi("README.md", `# Travel Podcasting · ${nome}\n\nSito del percorso audio di ${nome}: https://travelpodcasting.it/${slug}/\n\nIl codice è comune a tutti i Comuni e si modifica in \`vicopisano-travel-podcasting\` (SITO_COMUNE.md). Qui stanno solo i contenuti: \`sito/\`, \`comune.js\`, \`tp-sito.js\`, \`theme-${slug}.css\`, audio, immagini, modelli 3D.\n`);
+execFileSync("node", ["scripts/porta-negli-altri-siti.mjs", dest], { stdio: "inherit" });
+console.log(`Creato ${dest}\nProssimi passi: CHECKLIST_NUOVO_COMUNE.md.`);
