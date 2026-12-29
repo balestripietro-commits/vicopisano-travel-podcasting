@@ -24,6 +24,7 @@ const rootFiles = [
   "tp-sito.js",
   "tp-controlli.css",
   "mascotte-3d.js",
+  "mascotte-3d-avvio.js",
   "mascotte-3d.css",
   "fonts-google.css",
 ];
