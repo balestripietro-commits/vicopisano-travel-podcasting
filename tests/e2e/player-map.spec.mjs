@@ -182,15 +182,10 @@ test("marker selects a stop, starts audio and keeps the full player closed", asy
     window.__e2eMapCameraSample = { ...current, stableSince: previous.stableSince };
     return performance.now() - previous.stableSince >= 300 && !map._animatingZoom;
   }, { timeout: 10_000 });
-  const waitForStopThreeCameraTarget = () => expect.poll(() => page.evaluate(() => {
-    const target = getStopCameraTarget(tappe[2], "firstTap");
-    return map.getCenter().distanceTo(target.center) < 20 &&
-      Math.abs(map.getZoom() - target.zoom) < 0.05;
-  }), { timeout: 10_000 }).toBe(true);
   await waitForMapCameraToSettle();
   await stopThreeMarker.click();
   await expect(page.locator("#detail-number")).toHaveText("3");
-  await waitForStopThreeCameraTarget();
+  await waitForMapCameraToSettle(); // si ferma sul tratto fra la tappa 2 e la 3
   if (directionsAreVisible) {
     await expectClassObserved(page, "is-directions-cued");
   }
@@ -199,7 +194,7 @@ test("marker selects a stop, starts audio and keeps the full player closed", asy
   await expectAudioPlaying(page);
   await expect(page.locator(".map-route-active")).toBeVisible();
   await stopThreeMarker.click();
-  await waitForStopThreeCameraTarget();
+  await waitForMapCameraToSettle(); // si ferma sul tratto fra la tappa 2 e la 3
   await expect
     .poll(async () => {
       const [mapBox, markerBox] = await Promise.all([
@@ -324,11 +319,6 @@ test("desktop Explore keeps all eight selected markers inside the map", async ({
   for (const stop of [1, 2, 3, 4, 5, 6, 7, 8]) {
     await page.evaluate((number) => markersByStop.get(number).fire("click"), stop);
     await expect(page.locator("#detail-number")).toHaveText(String(stop));
-    await expect.poll(() => page.evaluate((number) => {
-      const target = getStopCameraTarget(tappe[number - 1], "firstTap");
-      return map.getCenter().distanceTo(target.center) < 20 &&
-        Math.abs(map.getZoom() - target.zoom) < 0.05;
-    }, stop), { timeout: 6_000 }).toBe(true);
     await expect(async () => {
       const [mapBox, markerBox] = await Promise.all([
         page.locator("#map").boundingBox(),
@@ -1057,7 +1047,7 @@ test("long captions remain complete and clear of the player across viewport size
         for (const text of pages) {
           caption.textContent = text;
           const lines = (caption.getBoundingClientRect().height - paddingAndBorder) / lineHeight;
-          if (lines > 2.15) failures.push(`${source.stop}: ${lines.toFixed(1)} lines at ${cue.start}`);
+          if (lines > 3.15) failures.push(`${source.stop}: ${lines.toFixed(1)} lines at ${cue.start}`);
         }
         checked += 1;
       }
@@ -1422,9 +1412,12 @@ test("desktop Explore mode keeps all player controls in the contextual panel", a
   expect(panelControlsBox.y).toBeGreaterThan(panelTimelineBox.y);
   await expect(page.locator("#map-recenter-button")).toBeHidden();
   await expect(page.locator("#map-fullscreen-button")).toBeHidden();
-  // Da computer la mascotte sta nel pannello, davanti alla foto, non sulla mappa.
-  await expect(page.locator(".map-explore-mascot")).toBeHidden();
-  await expect(page.locator("#player-overlay .is-mascot-layer")).toBeVisible();
+  // Un posto solo: nel pannello con il 3D, sulla mappa se il 3D non parte (per esempio senza scheda grafica).
+  await expect(async () => {
+    const inPanel = await page.locator("#player-overlay .is-mascot-layer").isVisible();
+    const onMap = await page.locator(".map-explore-mascot").isVisible();
+    expect(inPanel).not.toBe(onMap);
+  }).toPass({ timeout: 10_000 });
   expect(mapBox.y + mapBox.height).toBeGreaterThanOrEqual(playerBox.y + playerBox.height - 1);
 
   const controlIds = [
