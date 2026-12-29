@@ -4,6 +4,24 @@ Progetto locale master: `/Users/pietrobalestri/LocalDev/Travel podcasting/github
 
 Prototipo minimo funzionante di sito web statico con mappa Leaflet.js + OpenStreetMap per 8 tappe nel borgo di Vicopisano.
 
+## Mascotte 3D
+
+- **Modello**: `assets/mascotte-3d/mascotte.glb` (circa 3 MB, texture comprese), caricato a pagina ferma. Animazioni: attesa, parla (base calma), saluto, indica, esulta, cammina e 19-20 gesti brevi del racconto.
+- **Labiale**: `assets/mascotte-3d/voce/` contiene i suoni veri della voce, allineati al testo (14 canali, 30 valori al secondo), anche nelle altre 8 lingue (`<traccia>_<lingua>.json`), con pochi intermezzi in arabo e cinese ancora sui cue. Dove il file manca la bocca usa i cue A-H e X di `audio/cues/`.
+- **Racconto**: gli stessi file dicono quando fare un gesto (`gesti`, legati a parole precise del copione) e che espressione avere (`umori`). Li legge `copione()` in `mascotte-3d.js`.
+- **Stoffa**: sciarpa, cintura, cordone, mantellina e gonna si muovono con molle calcolate nel browser (`STOFFA`).
+- **Telefono**: nel lettore con la foto la mascotte è a mezzo busto (`BUSTO`) e sfuma nel fondo insieme alla foto; sulla mappa è intera e più grande, e `liberaSpillo()` tiene in vista lo spillo della tappa in ascolto.
+- **Bocca**: non è nel modello, la disegna `assets/mascotte-3d/bocca-disegnata.js` sul viso liscio, seguendo gli stessi suoni. Niente denti.
+- **Entrata**: `mascotte-3d-avvio.js` (in cima alla pagina) scarica subito il modello e nasconde l'immagine ferma; `entra()` in `mascotte-3d.js` fa arrivare la mascotte camminando, poi il saluto. Aspetta che splash, scelta della lingua e guida siano chiusi. Se il 3D non è pronto dopo 1,8 secondi compare l'immagine, con la stessa ombra a terra.
+- **Lingua dei segni**: il pulsante LIS nella barra in alto e in cima al lettore (solo con il 3D attivo) fa segnare a Brunelleschi tutte le 8 tappe e i passaggi, a mezzo busto, con il segno in corso scritto sopra la testa: in home, sulla mappa e nel lettore. Resta attivo quando cambia tappa; un secondo clic lo spegne. L'orologio è `audio.currentTime` (`segui()` in `mascotte-3d.js`), quindi pausa, salti e velocità restano allineati. Un'animazione per traccia in `assets/mascotte-3d/lis/` (stesso nome del file delle bocche), scaricata solo all'uso; se cambia un MP3 va rifatta la sua. Con le altre 8 lingue il pulsante diventa IS e Brunelleschi usa segni internazionali: un'animazione per tappa (`assets/mascotte-3d/is/`), una tabella `tempi` che la allinea a ogni voce e i nomi dei segni tradotti in `is/nomi.json`. Il passaggio fra le tappe in cinese e arabo non c'è, come nel sito ufficiale. **I segni non sono ancora verificati da persone sorde.** Online sul sito ufficiale dal 29/12/2026 per scelta di Pietro; per togliere il solo pulsante basta non chiamare `pulsantiLis()` in `mascotte-3d.js`.
+- **Fonti dei segni**: Forme delle mani e movimenti sono ricostruiti a mano. Consultati solo come riferimento: l'alfabeto LIS registrato in `ZurichNLP/spoken-to-signed-translation` (repository MIT; l'origine delle registrazioni è da chiarire) e le voci LIS dei dizionari online SignSuisse (Federazione svizzera dei sordi, variante della Svizzera italiana) e Spread the Sign. Nel sito non ci sono né video, né immagini, né registrazioni di quelle fonti. Per i segni internazionali, che non hanno un vocabolario fisso, sono state seguite solo le caratteristiche generali descritte da Wikipedia (gesti iconici, cifre, alfabeto vicino a quello americano). L'ordine dei segni è una sintesi del racconto, non una traduzione professionale. Prima di un uso ufficiale servono la revisione di persone sorde o di un interprete LIS e un chiarimento sulle fonti.
+- **Ripiego**: senza WebGL 2, con movimento ridotto, risparmio dati o 2 GB di memoria o meno restano le nove immagini di `assets/mascotte-mouth/`, fatte con lo stesso modello.
+- **Sicurezza**: la CSP ammette `blob:` in `connect-src`, perché le texture stanno dentro il modello.
+- Se cambia un MP3 italiano va rigenerato il suo file voce; se non si può, cancellarlo: la mascotte torna ai cue.
+- Gli script per rigenerare modello, animazioni e voce stanno nella cartella Drive del progetto.
+- **Tornare indietro**: il sito di prima è nel tag `prima-del-3d-2026-12-29`. Per spegnere solo il 3D si tolgono da `index.html` `mascotte-3d-avvio.js` e `mascotte-3d.js`: restano le immagini ferme.
+- Clic e tocco sulla mascotte non fanno nulla (scelta del 28/12/2026).
+
 ## Documentazione di processo
 
 - Il playbook comune e la checklist di apertura sono nella macro-repository privata `LocalDev`, sotto `Travel podcasting/github-sites/Playbook-Siti-Comunali/`. La cartella locale è sorella di questo clone e non appartiene alla repository Vicopisano.
