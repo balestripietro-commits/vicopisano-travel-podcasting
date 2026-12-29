@@ -1,6 +1,6 @@
 # Travel Podcasting Vicopisano
 
-Progetto locale master: `/Users/pietrobalestri/LocalDev/Travel podcasting/github-sites/Vicopisano`
+> **Dal 29/12/2026 questo repo è anche la fonte del codice comune ai siti dei Comuni: leggere prima [SITO_COMUNE.md](SITO_COMUNE.md).** Le pagine si generano da `modello/`; dove più sotto si parla di `index.html` si intende `modello/index.html`.
 
 Prototipo minimo funzionante di sito web statico con mappa Leaflet.js + OpenStreetMap per 8 tappe nel borgo di Vicopisano.
 

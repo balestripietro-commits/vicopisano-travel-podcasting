@@ -6,26 +6,27 @@ Si parte dal sito di Vico Pisano (il modello). Un comune nuovo = un repo nuovo, 
 ```bash
 node scripts/nuovo-comune.mjs --slug <slug> --nome "<Nome>" --out ../<slug>-travel-podcasting --narratore "<Guida>"
 ```
-Lo slug è minuscolo, senza spazi (es. `calci`). Lo script copia il codice, rinomina tema, file e testi. Non copia audio, immagini delle tappe, test. Logo e mascotte sono copie segnaposto del modello: vanno sostituiti.
+Lo slug è minuscolo, senza spazi (es. `calci`). Lo script porta il codice comune (vedi `SITO_COMUNE.md`) e prepara i file del Comune con i dati di esempio di Vicopisano, da sostituire tutti. Non copia audio e modelli 3D.
 
 ## 2. Contenuti da sostituire (fino a qui il sito è un esempio)
-- [ ] `comune.js`: tappe (titolo, coordinate, audio e trascrizioni per lingua), descrizioni, titoli per lingua, percorso (`routeGeoJson`), ancore delle tappe, telecamere della mappa.
+- [ ] `sito/dati.json`: nome, narratore, colori, coordinate del centro, lingue pronte, immagini, testi della pagina 404 (parla il narratore: una battuta in prima persona legata al luogo, una riga che invita a tornare al percorso, la battuta in inglese).
+- [ ] `sito/apertura.svg` e `sito/testata.svg`: il segno animato, nei colori del Comune.
+- [ ] `comune.js`: tappe (titolo, coordinate, audio e trascrizioni per lingua), descrizioni, titoli per lingua, foto e crediti, percorso (`routeGeoJson`), ancore, telecamere della mappa, testi di benvenuto (`testiComune`), passaggi fra le tappe.
 - [ ] `tp-sito.js`: nome, narratore, forma di ogni tappa, durata in secondi di ogni traccia.
-- [ ] `theme-<slug>.css`: colori del comune.
-- [ ] Immagini: `logo_<slug>.webp`, `mascotte_<slug>.webp`, `tappa_N_*.webp`, `assets/og-<slug>.jpg` (anteprima 1200×630), icone `assets/lock/tappa-N.png`.
-- [ ] `audio/<lingua>/`, `audio/transcripts/`, `audio/cues/`, `multilingual-data.js` con le lingue pronte.
-- [ ] Testi di `index.html` (descrizione, benvenuto) e di `brand-extras.js` se servono.
-- [ ] `404.html` (regola dal 10/12/2026): parla il narratore del Comune. Titolo: una battuta in prima persona, legata al luogo (Vicopisano: «Questa strada non l'ho progettata io.»; Calci: «Anche in Certosa, a volte, si sbaglia corridoio.»). Sotto: una riga che dice che la pagina non c'è e invita a tornare al percorso, e la stessa battuta in inglese. Mascotte del Comune con la bocca (`assets/mascotte-mouth/mascotte_B.webp`, la stessa del sito; `mascotte_<slug>.webp` non ha la bocca), segno in alto, colore principale del tema (`--tp-color-primary`) per testi e pulsanti, pulsanti «Vai al percorso di <Comune>» e «Travel Podcasting». In `404.html` aggiorna anche il nome del repo nello script iniziale.
-- [ ] Icona per la schermata home: `assets/icone/apple-touch-icon.png` (180 px) e `icona-512.png` dal segno ufficiale (`Brand/Identita/Icone/apple-touch-icon.svg`) con lo sfondo nel colore principale del Comune; `theme-color` nello stesso colore in `index.html`.
+- [ ] `theme-<slug>.css`: tutti i colori.
+- [ ] Immagini: `logo_<slug>.webp`, `mascotte_<slug>.webp`, `assets/mascotte-mouth/`, `tappa_N_*.webp`, `assets/og-<slug>.jpg` (1200×630), `assets/lock/tappa-N.png`, icone in `assets/icone/`, `condivisione/tappa-N.png`.
+- [ ] `audio/<lingua>/`, `audio/transcripts/`, `audio/cues/`; per le altre lingue i cataloghi elencati in `moduliLingue`.
+- [ ] Mascotte 3D in `assets/mascotte-3d/` e copia leggera per il telefono (`scripts/alleggerisci-3d.mjs`).
+- [ ] Mappa di riserva: `npm run build && node scripts/genera-riserva-mappa.mjs 17`.
 
 ## 3. Controlli
-- [ ] `npm ci && npm run check` (build e collegamenti: 0 mancanti).
-- [ ] Sito aperto da telefono, player a schermo intero compreso.
+- [ ] `npm ci && npm run check` (codice comune a posto, 0 collegamenti mancanti) e `npm run test:e2e`.
+- [ ] Sito aperto da telefono, player a schermo intero compreso; percorso scaricato e provato in modalità aereo.
 
 ## 4. Pubblica
 - [ ] Repo su GitHub (pubblico, GitHub Pages attivo) con lo stesso workflow di deploy.
 - [ ] Riga nel Worker del router: in `COMUNI`, `<slug>: "<slug>-travel-podcasting"` (Cloudflare → Workers → travelpodcasting-router).
-- [ ] Verifica `https://travelpodcasting.it/<slug>/` e `…/tappa/N/`.
+- [ ] Verifica `https://travelpodcasting.it/<slug>/` e `…/tappa/N/`; aggiungi `/<slug>/sitemap.xml` alla `sitemap.xml` della landing.
 
 ## 5. QR code
 - [ ] `python3 scripts/genera-qr.py --slug <slug>` (serve `pip install segno`): QR del sito e di ogni tappa.
