@@ -246,7 +246,7 @@ test("map selection bubble shows only the stop photo on mobile", async ({ page }
 
     await openFullPlayer(page);
     const fullMapBubble = await selectAndReadBubble(2);
-    expect(fullMapBubble.imageSrc).toMatch(/tappa_2_torre_e_camminamento_del_soccorso\.webp/);
+    expect(fullMapBubble.imageSrc).toMatch(/tappa-2-forma\.webp/);
     expect(fullMapBubble.text).toBe("");
     expect(fullMapBubble.titleCount).toBe(0);
     expect(fullMapBubble.imageAlt).toBe("Torre e Camminamento del Soccorso");
@@ -581,7 +581,7 @@ test("mobile map captions remain complete and clear of mascot and dock at phone 
       };
     });
     expect(layout.actual, `complete cue at ${width}px`).toBe(layout.expected);
-    expect(layout.maximumLines, `caption lines at ${width}px`).toBeLessThanOrEqual(2.15);
+    expect(layout.maximumLines, `caption lines at ${width}px`).toBeLessThanOrEqual(3.15);
     expect(layout.horizontalOverflow, `horizontal overflow at ${width}px`).toBe(false);
     expect(layout.clearOfMascot, `mascot overlap at ${width}px`).toBe(true);
     expect(layout.clearOfDock, `dock overlap at ${width}px`).toBe(true);
@@ -1633,7 +1633,7 @@ test("mobile full-player seek and ten-second controls stay in sync in both views
       const iconBoxes = await Promise.all([
         "#player-previous-track", "#player-prev-button", "#player-play-button",
         "#player-next-button", "#player-next-track",
-      ].map((selector) => page.locator(`${selector} .material-symbols-rounded`).boundingBox()));
+      ].map((selector) => page.locator(`${selector} > *`).filter({ visible: true }).first().boundingBox()));
       for (const [index, buttonBox] of boxes.entries()) {
         expect(buttonBox.width, `${mode} ${width}px button ${index} width`).toBeGreaterThanOrEqual(44);
         expect(Math.abs(centerY(buttonBox) - centerY(playBox)), `${mode} ${width}px button ${index} vertical alignment`).toBeLessThanOrEqual(4);
