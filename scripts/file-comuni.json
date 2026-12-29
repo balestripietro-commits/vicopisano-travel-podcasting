@@ -10,5 +10,6 @@
   "apps-script/raccolta-email.gs",
   "tests/e2e/access-flow.spec.mjs", "tests/e2e/accessibility.spec.mjs", "tests/e2e/email-step.spec.mjs", "tests/e2e/helpers.mjs",
   "tests/e2e/localization-responsive.spec.mjs", "tests/e2e/low-mobile.spec.mjs", "tests/e2e/mobile-layout.spec.mjs",
-  "tests/e2e/player-map.spec.mjs", "tests/e2e/production-smoke.spec.mjs", "tests/e2e/tutorial.spec.mjs"
+  "tests/e2e/player-map.spec.mjs", "tests/e2e/production-smoke.spec.mjs", "tests/e2e/senza-rete.spec.mjs",
+  "tests/e2e/sito.mjs", "tests/e2e/tutorial.spec.mjs"
 ]
