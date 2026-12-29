@@ -7,7 +7,7 @@ test("all six language packs have eight distinct narrations and two reusable int
   test.skip(info.project.name !== "desktop-chrome", "The asset matrix is viewport-independent.");
   test.setTimeout(120_000);
   await enterSite(page);
-  const catalog = await page.evaluate(() => window.VICOPISANO_MULTILINGUAL);
+  const catalog = await page.evaluate(() => window.TP_MULTILINGUAL);
   // Dal 17/11/2026 ci sono anche cinese e arabo (audio di revisione, controllati a parte).
   expect(catalog.readyLanguages.slice().sort()).toEqual([...codes, "zh", "ar"].map(x => x.toUpperCase()).sort());
   expect(catalog.tracks).toHaveLength(64);
@@ -55,7 +55,7 @@ for (const code of codes) {
     const captionReady = await page.waitForFunction(() => activeMapTranscript?.segments?.length > 0);
     await captionReady.dispose();
     expect(await page.evaluate(() => activeMapTranscript.language)).toBe(code);
-    const expectedText = await page.evaluate(() => window.VICOPISANO_MULTILINGUAL.tracks.find(t => t.stop === 3 && t.code === currentLanguage).text);
+    const expectedText = await page.evaluate(() => window.TP_MULTILINGUAL.tracks.find(t => t.stop === 3 && t.code === currentLanguage).text);
     await expect(page.locator("#detail-description")).toContainText(expectedText.split("\n")[0]);
     await page.locator("audio").evaluate(audio => audio.dispatchEvent(new Event("ended")));
     await expect(page.locator("body")).toHaveClass(/is-transition-audio/);

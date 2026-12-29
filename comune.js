@@ -252,7 +252,7 @@ const stopTitles = {
     FR: "Tour des Quatre Portes",
     ES: "Torre de las Cuatro Puertas",
     PT: "Torre das Quatro Portas",
-    RU: "Bashnya chetyrekh vorot",
+    RU: "Башня Четырёх ворот",
   },
   2: {
     IT: "Torre e Camminamento del Soccorso",
@@ -261,7 +261,7 @@ const stopTitles = {
     FR: "Tour et chemin de ronde del Soccorso",
     ES: "Torre y camino de ronda del Soccorso",
     PT: "Torre e caminho de ronda del Soccorso",
-    RU: "Bashnya i boevoy khod del Soccorso",
+    RU: "Башня и боевой ход Соккорсо",
   },
   3: {
     IT: "Palazzo Pretorio",
@@ -270,7 +270,7 @@ const stopTitles = {
     FR: "Palais prétorien",
     ES: "Palacio Pretorio",
     PT: "Palácio Pretório",
-    RU: "Pretorskiy dvorets",
+    RU: "Преторский дворец",
   },
   4: {
     IT: "Rocca del Brunelleschi",
@@ -279,7 +279,7 @@ const stopTitles = {
     FR: "Forteresse de Brunelleschi",
     ES: "Fortaleza de Brunelleschi",
     PT: "Fortaleza de Brunelleschi",
-    RU: "Krepost Brunelleski",
+    RU: "Крепость Брунеллески",
   },
   5: { IT: "Torre dell’Orologio", EN: "Clock Tower", DE: "Uhrturm", FR: "Tour de l’Horloge", ES: "Torre del Reloj", PT: "Torre do Relógio", RU: "Часовая башня" },
   6: { IT: "Pieve di Santa Maria", EN: "Church of Santa Maria", DE: "Kirche Santa Maria", FR: "Église Santa Maria", ES: "Iglesia de Santa Maria", PT: "Igreja de Santa Maria", RU: "Церковь Санта-Мария" },
@@ -319,5 +319,64 @@ const creditiFoto = {
     licenza: "CC BY-SA 4.0",
     licenzaUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.it",
     modificata: true,
+  },
+};
+
+// Immagini delle tappe.
+const STOP_ARTWORKS = {
+  1: "assets/tappe/tappa-1-forma.webp",
+  2: "assets/tappe/tappa-2-forma.webp",
+  3: "tappa_3_palazzo_pretorio.webp",
+  4: "assets/tappe/tappa-4-forma.webp",
+  5: "assets/tappe/tappa-5-forma.webp",
+  6: "tappa_6_parrocchia_di_santa_maria_addolorata_e_san_giovanni_apostolo.webp",
+  7: "assets/tappe/tappa-7-forma.webp",
+  8: "tappa_7_palazzo_comunale.webp",
+};
+
+// Come si presenta la mascotte, per lingua.
+const testiComune = {
+  "IT": {
+    "introLead": "Sono Filippo Brunelleschi.",
+    "intro": "Vieni con me alla scoperta di {comune}:\ntra torri, camminamenti e storie nascoste,\nti accompagnerò tappa dopo tappa."
+  },
+  "EN": {
+    "introLead": "I am Filippo Brunelleschi.",
+    "intro": "Come and explore {comune}.\nI'll guide you through towers, walkways\nand hidden stories, one stop at a time."
+  },
+  "DE": {
+    "introLead": "Ich bin Filippo Brunelleschi.",
+    "intro": "Entdecken Sie {comune} mit mir:\nTürme, Wehrgänge und verborgene Geschichten –\nStation für Station."
+  },
+  "FR": {
+    "introLead": "Je suis Filippo Brunelleschi.",
+    "intro": "Suivez-moi à {comune} :\nentre tours, chemins de ronde et histoires cachées,\nje vous guide d’étape en étape."
+  },
+  "ES": {
+    "introLead": "Soy Filippo Brunelleschi.",
+    "intro": "Descubre {comune} conmigo:\nentre torres, caminos de ronda e historias ocultas,\nte guiaré de parada en parada."
+  },
+  "PT": {
+    "introLead": "Sou Filippo Brunelleschi.",
+    "intro": "Vem descobrir {comune} comigo:\nentre torres, caminhos de ronda e histórias escondidas,\nacompanho-te de paragem em paragem."
+  },
+  "RU": {
+    "introLead": "Я Филиппо Брунеллески.",
+    "intro": "Откройте для себя Викописано:\nбашни, крепостные стены и тайные истории.\nЯ буду вашим проводником."
+  }
+};
+
+// Tracce fra una tappa e l'altra e alla fine del percorso (italiano; le altre lingue in multilingual-data.js).
+const intermezziItaliani = {
+  between: {
+    title: "In cammino verso la prossima tappa",
+    audio: "audio/it/transition_between_stops.mp3",
+    cues: "audio/cues/transition_between_stops.json",
+    transcript: {
+      segments: [
+        { start: 0, end: 5, text: "Questa traccia fa parte dell'itinerario audio realizzato dal Comune di Vicopisano." },
+        { start: 5.5, end: 8.8, text: "Quando siete pronti, raggiungete la prossima tappa." },
+      ],
+    },
   },
 };

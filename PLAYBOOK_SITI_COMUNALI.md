@@ -88,7 +88,7 @@ Regole per chi scrive codice o testi:
 - Nel codice generico non si scrive mai il nome del comune a mano. Nei testi si usa il segnaposto `{comune}` (si risolve da solo con `TP_SITE.name`); nelle chiavi di memoria locale si usa `COMUNE_SLUG`.
 - Nuove costanti con dati di un comune (tappe, testi di una tappa, coordinate) vanno in `comune.js`, non in `app.js`.
 - `comune.js` si carica in `index.html` prima di `app.js`; va nell'elenco di `build-static.mjs` e il controllo `scripts/check-links.mjs` lo legge.
-- Restano ancora col nome del comune, per ora: `window.VICOPISANO_MULTILINGUAL` (`multilingual-data.js`), `window.__vicopisanoEmailEndpoint` (usato dai test) e i testi di `index.html` e `brand-extras.js`.
+- Restano ancora col nome del comune, per ora: `window.TP_MULTILINGUAL` (`multilingual-data.js`), `window.__vicopisanoEmailEndpoint` (usato dai test) e i testi di `index.html` e `brand-extras.js`.
 
 ## Nuovo comune
 Per creare il repo di un comune nuovo: `node scripts/nuovo-comune.mjs --slug <slug> --nome "<Nome>" --out <cartella>` e poi `CHECKLIST_NUOVO_COMUNE.md`.

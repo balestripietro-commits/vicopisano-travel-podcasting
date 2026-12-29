@@ -48,6 +48,6 @@ sostituisci("index.html", (t) => t.split(`https://${dominio}/${Slug}/assets/og-$
 for (const d of ["audio", "condivisione", "tappa", "assets/lock"]) { mkdirSync(path.join(dest, d), { recursive: true }); writeFileSync(path.join(dest, d, ".gitkeep"), ""); }
 // Segnaposto: logo e mascotte del modello, da sostituire (la build ne ha bisogno per partire).
 for (const f of ["logo", "mascotte"]) cpSync(path.join(root, `${f}_vicopisano.webp`), path.join(dest, `${f}_${Slug}.webp`));
-writeFileSync(path.join(dest, "multilingual-data.js"), `// Catalogo delle tracce audio in più lingue di ${Nome}: da compilare quando gli audio sono pronti.\nwindow.VICOPISANO_MULTILINGUAL = {"version":1,"assetVersion":"nuovo","tracks":[],"interludes":{},"readyLanguages":[]};\n`);
+writeFileSync(path.join(dest, "multilingual-data.js"), `// Catalogo delle tracce audio in più lingue di ${Nome}: da compilare quando gli audio sono pronti.\nwindow.TP_MULTILINGUAL = {"version":1,"assetVersion":"nuovo","tracks":[],"interludes":{},"readyLanguages":[]};\n`);
 writeFileSync(path.join(dest, "README.md"), `# Travel Podcasting · ${Nome}\n\nSito del percorso audio di ${Nome}, pubblicato su https://${dominio}/${Slug}/.\nCreato dal modello con \`scripts/nuovo-comune.mjs\`. Per completarlo segui CHECKLIST_NUOVO_COMUNE.md.\n`);
 console.log(`Creato ${dest}\nProssimi passi: apri CHECKLIST_NUOVO_COMUNE.md e completa i contenuti di ${Nome}.`);

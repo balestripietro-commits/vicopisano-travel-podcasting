@@ -1,0 +1,39 @@
+{
+  "slug": "vicopisano",
+  "nome": "Vicopisano",
+  "narratore": "Filippo Brunelleschi",
+  "colore": "#245c52",
+  "oro": "#e8c36d",
+  "icona": {
+    "tipo": "image/webp",
+    "file": "logo_vicopisano.webp"
+  },
+  "anteprima": "assets/og-vicopisano.jpg",
+  "numeroInParole": "otto",
+  "moduliLingue": [
+    "languages-extra.js",
+    "multilingual-data.js",
+    "multilingual-extra.js"
+  ],
+  "lingue": [
+    "it",
+    "en",
+    "de",
+    "fr",
+    "es",
+    "pt",
+    "ru",
+    "zh",
+    "ar"
+  ],
+  "coordinate": [
+    43.6995,
+    10.5865
+  ],
+  "mascotteFerma": "mascotte_vicopisano.webp",
+  "paginaNonTrovata": {
+    "titolo": "Questa strada non l'ho progettata io.",
+    "testo": "Il link porta in un vicolo cieco. Torniamo sul percorso: le torri ci aspettano.",
+    "inglese": "I didn't design this street. The link leads to a dead end: let's get back on the route, the towers are waiting."
+  }
+}

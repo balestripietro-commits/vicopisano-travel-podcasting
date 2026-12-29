@@ -107,6 +107,6 @@ for lang, (code, name, sent_re, comma_re, maxlen) in LANGS.items():
                        "audio": f"audio/{lang}/{base}.mp3?v={VER}", "subtitleSource": f"audio/transcripts/{base}.json?v={VER}", "pilotTrimVerified": False})
         print(lang, n, len(segs), dur, flush=True)
 
-js = "/* Cinese (ZH) e arabo (AR): audio di revisione v01 con sottotitoli da riconoscimento locale. Da rivedere con madrelingua prima della diffusione. */\n(function () {\n  var m = window.VICOPISANO_MULTILINGUAL;\n  if (!m) return;\n  var extra = " + json.dumps(tracks, ensure_ascii=False) + ";\n  extra.forEach(function (t) { m.tracks.push(t); });\n  [\"ZH\", \"AR\"].forEach(function (c) { if (m.readyLanguages.indexOf(c) < 0) m.readyLanguages.push(c); });\n})();\n"
+js = "/* Cinese (ZH) e arabo (AR): audio di revisione v01 con sottotitoli da riconoscimento locale. Da rivedere con madrelingua prima della diffusione. */\n(function () {\n  var m = window.TP_MULTILINGUAL;\n  if (!m) return;\n  var extra = " + json.dumps(tracks, ensure_ascii=False) + ";\n  extra.forEach(function (t) { m.tracks.push(t); });\n  [\"ZH\", \"AR\"].forEach(function (c) { if (m.readyLanguages.indexOf(c) < 0) m.readyLanguages.push(c); });\n})();\n"
 open(f"{REPO}/multilingual-extra.js", "w").write(js)
 print("ok")

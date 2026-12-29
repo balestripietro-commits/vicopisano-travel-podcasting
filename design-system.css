@@ -3,6 +3,7 @@
   --tp-font-ui: "Roboto Flex", "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --tp-font-editorial: "Georgia", "Times New Roman", serif;
 
+  /* Tinte di superfici, ombre e testi: ogni Comune le definisce in theme-<slug>.css. */
   --tp-color-primary: #245c52;
   --tp-color-on-primary: #ffffff;
   --tp-color-primary-container: #d8eee6;
@@ -49,9 +50,9 @@
   --tp-shape-stop-selected-leading: 32px 0 0 14px;
 
   --tp-elevation-0: none;
-  --tp-elevation-1: 0 2px 8px rgba(23, 63, 57, 0.08);
-  --tp-elevation-2: 0 8px 24px rgba(23, 63, 57, 0.12);
-  --tp-elevation-3: 0 18px 44px rgba(23, 63, 57, 0.18);
+  --tp-elevation-1: 0 2px 8px rgb(var(--tp-rgb-elevation) / 0.08);
+  --tp-elevation-2: 0 8px 24px rgb(var(--tp-rgb-elevation) / 0.12);
+  --tp-elevation-3: 0 18px 44px rgb(var(--tp-rgb-elevation) / 0.18);
   --tp-elevation-4: 0 28px 72px rgba(10, 30, 27, 0.28);
 
   --tp-motion-instant: 100ms;
@@ -72,8 +73,8 @@
   --tp-legacy-stop-purple: #7d4fe0;
   --tp-legacy-stop-purple-strong: #7d4fe0;
   --tp-legacy-stop-purple-glow: rgba(125, 79, 224, 0.28);
-  --tp-stop-identifier-vicopisano: var(--tp-color-secondary);
-  --tp-stop-identifier-vicopisano-glow: rgba(44, 109, 163, 0.24);
+  --tp-stop-identifier-comune: var(--tp-color-secondary);
+  --tp-stop-identifier-comune-glow: rgba(44, 109, 163, 0.24);
   --tp-stop-identifier-travel-tertiary: var(--tp-legacy-stop-purple);
 
   /* Migration aliases only. New code should prefer --tp-* tokens. */
@@ -367,9 +368,9 @@ body.tp-page {
   box-shadow: 0 0 0 6px var(--tp-legacy-stop-purple-glow), var(--tp-elevation-2);
 }
 
-.tp-stop-number--vicopisano {
-  background: var(--tp-stop-identifier-vicopisano);
-  box-shadow: 0 0 0 6px var(--tp-stop-identifier-vicopisano-glow), var(--tp-elevation-2);
+.tp-stop-number--comune {
+  background: var(--tp-stop-identifier-comune);
+  box-shadow: 0 0 0 6px var(--tp-stop-identifier-comune-glow), var(--tp-elevation-2);
 }
 
 .tp-stop-number--travel-tertiary {
@@ -549,7 +550,7 @@ body.tp-page {
   border-radius: var(--tp-radius-xl);
   padding: var(--tp-space-3);
   color: var(--tp-color-on-primary);
-  background: linear-gradient(135deg, var(--tp-color-primary), #0e6f5d);
+  background: linear-gradient(135deg, var(--tp-color-primary), var(--tp-brand-deep));
   box-shadow: var(--tp-elevation-4);
 }
 
@@ -586,7 +587,7 @@ body.tp-page {
   border-radius: var(--tp-radius-xxl);
   padding: var(--tp-space-6);
   color: var(--tp-color-on-primary);
-  background: radial-gradient(circle at 40% 0%, #117864, #006b5a 48%, #075448 100%);
+  background: radial-gradient(circle at 40% 0%, var(--tp-brand-orb-1), var(--tp-brand-orb-2) 48%, var(--tp-brand-orb-3) 100%);
   box-shadow: var(--tp-elevation-4);
 }
 
