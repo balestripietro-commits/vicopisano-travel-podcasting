@@ -380,3 +380,6 @@ const intermezziItaliani = {
     },
   },
 };
+
+// Mappa ferma sotto le tessere: la crea scripts/genera-riserva-mappa.mjs. Dati © OpenStreetMap.
+const mappaDiRiserva = { file: "assets/mappa/riserva.webp", limiti: [[43.6959745,10.5795604],[43.7033433,10.5913621]] };
