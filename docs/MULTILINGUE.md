@@ -55,7 +55,9 @@ Il test controlla gli asset delle sei lingue, le otto tappe, i due incisi,
 il player, i sottotitoli e il mantenimento della lingua nei link diretti.
 Le tracce italiane e i relativi sottotitoli non sono stati modificati.
 
-## Cinese e arabo (17/11/2026)
+## Cinese e arabo (17/11/2026, tolti il 30/12/2026)
+
+**Non sono più nel sito**: le voci non erano ancora approvate all'ascolto. Per rimetterli si parte dal tag `con-cinese-e-arabo-2026-12-30`; gli audio originali sono su Drive. Quello che segue descrive com'erano.
 
 Aggiunte due lingue: cinese semplificato (ZH) e arabo moderno standard (AR), dalle revisioni v01 di Iacopo.
 

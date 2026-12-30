@@ -11,9 +11,7 @@
   "anteprima": "assets/og-vicopisano.jpg",
   "numeroInParole": "otto",
   "moduliLingue": [
-    "languages-extra.js",
-    "multilingual-data.js",
-    "multilingual-extra.js"
+    "multilingual-data.js"
   ],
   "lingue": [
     "it",
@@ -22,9 +20,7 @@
     "fr",
     "es",
     "pt",
-    "ru",
-    "zh",
-    "ar"
+    "ru"
   ],
   "coordinate": [
     43.6995,
