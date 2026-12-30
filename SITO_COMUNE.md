@@ -20,7 +20,8 @@ Nel codice comune non si scrive mai il nome di un Comune, una tappa o un colore:
 
 ## Ascolto senza rete
 - `tp-scarica.js` mostra il riquadro «Ascolta anche senza rete» solo su telefoni e tablet; scarica i file della lingua scelta (circa 25 MB) e li aggiorna da solo quando il sito cambia.
-- Un pop-up lo propone a chi non l'ha ancora scaricato, dopo le domande iniziali e mai sopra un ascolto, al massimo una volta ogni 12 ore (`<slug>-scarica-chiesto` in localStorage).
+- Il tasto con la freccia sulla mappa (`#map-download-button`, solo telefoni e tablet) apre lo stesso pop-up; è spiegato anche nelle due guide.
+- Il pop-up si propone da solo alla prima pausa dopo un minuto di ascolto, mai mentre la voce parla, al massimo una volta ogni 12 ore (`<slug>-scarica-chiesto` in localStorage).
 - `sw.js` li serve quando manca la rete. Con la rete le pagine arrivano sempre dal sito. Tiene in memoria anche la mascotte 3D già vista.
 - Se `sw.js` va tolto non basta cancellarlo: va pubblicata una versione che svuota le memorie e chiama `registration.unregister()`.
 
