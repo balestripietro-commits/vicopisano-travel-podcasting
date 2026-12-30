@@ -125,20 +125,22 @@
     for (var r of await cassa.keys()) if (!servono.has(r.url)) await cassa.delete(r);
   }
 
-  var stato = "invito", parte = 0;
+  var stato = "invito", parte = 0, chiesta = null; // chiesta: lingua che la persona sta scaricando adesso
   var pronto = function (l) { return salvate.indexOf(l || lingua()) >= 0; };
   function mostra() {
-    if (stato !== "corso" || !lavoro || lavoro.lingua !== lingua()) stato = pronto() ? "fatto" : stato === "errore" || stato === "spazio" ? stato : "invito";
+    stato = chiesta === lingua() ? "corso" : pronto() ? "fatto" : stato === "errore" || stato === "spazio" ? stato : "invito";
     disegnaTasto();
     disegnaDomanda();
   }
   function vai() {
     var l = lingua();
-    stato = "corso"; parte = 0; mostra();
+    if (chiesta) return;
+    chiesta = l; parte = 0; mostra();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     navigator.serviceWorker.register("sw.js").then(function () {
-      return scarica(l, function (p) { parte = p; if (stato === "corso") mostra(); });
-    }).then(function () { stato = "fatto"; mostra(); }, function (e) {
+      return scarica(l, function (p) { parte = p; mostra(); });
+    }).then(function () { chiesta = null; mostra(); }, function (e) {
+      chiesta = null;
       stato = e && e.name === "QuotaExceededError" ? "spazio" : e && e.name === "AbortError" ? "invito" : "errore";
       if (stato === "errore") console.info("Scaricamento interrotto:", e);
       mostra();
@@ -156,7 +158,7 @@
   var domanda = null, tasto = document.getElementById("map-download-button");
   function disegnaTasto() {
     if (!tasto) return;
-    var s = lavoro ? "corso" : pronto() ? "fatto" : "invito", icona = tasto.querySelector(".map-action-icon"), nome = s === "fatto" ? "download_done" : "download";
+    var s = chiesta === lingua() ? "corso" : pronto() ? "fatto" : "invito", icona = tasto.querySelector(".map-action-icon"), nome = s === "fatto" ? "download_done" : "download";
     tasto.dataset.stato = s;
     tasto.style.setProperty("--parte", parte);
     tasto.setAttribute("aria-label", s === "fatto" ? testi().fatto : testi().titolo);
@@ -191,7 +193,7 @@
     domanda.querySelector(".si").addEventListener("click", vai);
     domanda.querySelector(".no").addEventListener("click", function () { domanda.close(); });
     domanda.querySelector(".via").addEventListener("click", function () { // annulla lo scaricamento, oppure elimina dal telefono
-      if (lavoro) lavoro.stop.abort(); else togli().catch(function () {});
+      if (!chiesta) togli().catch(function () {}); else if (lavoro) lavoro.stop.abort();
       domanda.close();
     });
     domanda.addEventListener("click", function (e) { if (e.target === domanda) domanda.close(); }); // tocco fuori
