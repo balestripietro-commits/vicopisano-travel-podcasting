@@ -19,7 +19,7 @@ Nel codice comune non si scrive mai il nome di un Comune, una tappa o un colore:
 `npm run build` prepara `dist/`: copia i file e genera dai modelli (`modello/`) la home, la 404, gli indirizzi `/tappa/N/` dei QR, le pagine da leggere `/guida/<lingua>/…` con i dati per Google, `sitemap.xml` e `percorso.json`. In radice non c'è più un `index.html`: si modifica `modello/index.html`. Le versioni `?v=` sono impronte del contenuto, si aggiornano da sole.
 
 ## Ascolto senza rete
-- Il tasto con la freccia sulla mappa (`#map-download-button`, acceso da `tp-scarica.js` solo su telefoni e tablet) apre la finestra per scaricare, annullare o eliminare il percorso. Il sito non la propone mai da solo. Il tasto è spiegato nelle due guide.
+- Il riquadro «Ascolta anche senza rete» sopra le tappe (`.tp-scarica`, messo da `tp-scarica.js` solo su telefoni e tablet) scarica, annulla o elimina il percorso. Il sito non lo propone mai da solo; la guida iniziale lo spiega.
 - Si scaricano i file della lingua scelta (circa 25 MB); quando il sito cambia si aggiornano da soli.
 - `sw.js` li serve quando manca la rete. Con la rete le pagine arrivano sempre dal sito. Tiene in memoria anche la mascotte 3D già vista.
 - Se `sw.js` va tolto non basta cancellarlo: va pubblicata una versione che svuota le memorie e chiama `registration.unregister()`.

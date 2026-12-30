@@ -13,8 +13,6 @@ for (const language of ["it", "en", "de", "fr", "es", "pt", "ru"]) {
       const box = element.getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(element);
-      // The gold closing quote intentionally extends below the text box.
-      // Check the real text rectangles, not pseudo-element scroll overflow.
       const textRects = [...range.getClientRects()].filter(rect => rect.width > 0);
       return {
         text,
